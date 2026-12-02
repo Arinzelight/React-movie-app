@@ -1,27 +1,208 @@
-
 .header {
-    width: 100%;
-    cursor: pointer;
-    position: fixed;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-transform: uppercase;
-    background-color:  rgb(26, 26, 43);
-    font-family: "Montserrat", sans-serif;
-    font-size: 4vw;
-    padding-bottom: 12px;
-    box-shadow: 0px 1px 5px black;
-    color: #fff6f6;
-    /* color: rgb(36, 50, 28); */
-    /* border-bottom: 3px solid #f4f1f1; */
-    z-index: 100;
+  width: 100%;
+  height: 68px;
+  top: 0;
+  left: 0;
+  position: fixed;
+  z-index: 100;
+  background: rgba(15, 23, 42, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.header__inner {
+  width: 100%;
+  height: 100%;
+  max-width: 1200px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 36px;
+  box-sizing: border-box;
+}
+
+.header__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: #f8fafc;
+  font-family: "Montserrat", sans-serif;
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.header__logoIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #3b82f6, #6366f1);
+  color: #ffffff;
+}
+
+.header__brandAccent {
+  color: #60a5fa;
+}
+
+.header__nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  height: 100%;
+}
+
+.header__navLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  padding: 0 2px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.header__navLink::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #60a5fa;
+  transform: translateX(-50%) scale(0);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+  opacity: 0;
+}
+
+.header__navLink:hover {
+  color: #f8fafc;
+}
+
+.header__navLink:hover::after {
+  transform: translateX(-50%) scale(0.75);
+  opacity: 0.5;
+}
+
+.header__navLink--active {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.header__navLink--active::after {
+  transform: translateX(-50%) scale(1);
+  opacity: 1;
+}
+
+.header__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.header__searchForm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 220px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: width 0.25s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.header__searchForm:focus-within {
+  width: 270px;
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(96, 165, 250, 0.65);
+}
+
+.header__searchInput {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #f8fafc;
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.header__searchInput::placeholder {
+  color: #94a3b8;
+}
+
+.header__searchClear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: #94a3b8;
+  cursor: pointer;
+}
+
+.header__searchClear:hover {
+  color: #ffffff;
+}
+
+.header__iconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.header__iconBtn:hover,
+.header__iconBtn--active {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+@media (max-width: 1000px) {
+  .header {
+    height: 60px;
   }
 
-  @media (max-width: 1000px) {
-    .header {
-      padding-top: 15px;
-      font-size: 6.4vw;
-    }
+  .header__nav,
+  .header__actions {
+    display: none;
   }
-  
+}
+
+@media (max-width: 550px) {
+  .header__brandText {
+    font-size: 1rem;
+  }
+}
