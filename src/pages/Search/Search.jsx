@@ -10,14 +10,9 @@ import {
   Chip,
   createTheme,
   FormControl,
-  IconButton,
-  InputAdornment,
   InputLabel,
   MenuItem,
   Select,
-  Tab,
-  Tabs,
-  TextField,
   ThemeProvider,
 } from "@mui/material";
 import LoadingGrid from "../../components/LoadingGrid/LoadingGrid";
@@ -82,6 +77,15 @@ const Search = () => {
       return next;
     });
   }, []);
+
+  useEffect(() => {
+    if (initialQuery && initialQuery !== debouncedQuery) {
+      setInputText(initialQuery);
+      setDebouncedQuery(initialQuery);
+      setPage(1);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialQuery]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -175,50 +179,61 @@ const Search = () => {
     <div className="searchPage">
       <ThemeProvider theme={darkTheme}>
         <form className="searchBarForm" onSubmit={handleSubmit}>
-          <TextField
-            fullWidth
-            className="searchBox"
-            label="Search movies or TV series..."
-            variant="filled"
-            value={inputText}
-            onChange={(e) => {
-              setInputText(e.target.value);
-              setPage(1);
-            }}
-            InputProps={{
-              endAdornment: inputText ? (
-                <InputAdornment position="end">
-                  <IconButton
-                    onClick={handleClear}
-                    edge="end"
-                    aria-label="Clear search"
-                  >
-                    <ClearIcon />
-                  </IconButton>
-                </InputAdornment>
-              ) : null,
-            }}
-          />
-          <Button type="submit" variant="contained" className="searchSubmitBtn">
-            <SearchIcon fontSize="medium" />
-          </Button>
+          <div className="searchBarInputWrap">
+            <SearchIcon sx={{ fontSize: 22, color: "#60a5fa", flexShrink: 0 }} />
+            <input
+              type="text"
+              className="searchBarInput"
+              placeholder="Search movies, TV series..."
+              value={inputText}
+              onChange={(e) => {
+                setInputText(e.target.value);
+                setPage(1);
+              }}
+              aria-label="Search movies or TV series"
+              autoFocus
+            />
+            {inputText && (
+              <button
+                type="button"
+                className="searchBarClear"
+                onClick={handleClear}
+                aria-label="Clear search"
+              >
+                <ClearIcon sx={{ fontSize: 18 }} />
+              </button>
+            )}
+            <button type="submit" className="searchSubmitBtn">
+              Search
+            </button>
+          </div>
         </form>
 
-        <Tabs
-          value={type}
-          indicatorColor="primary"
-          textColor="primary"
-          onChange={(_event, newValue) => {
-            setType(newValue);
-            setPage(1);
-          }}
-          variant="fullWidth"
-          sx={{ mb: 2 }}
-        >
-          <Tab label="All" />
-          <Tab label="Movies" />
-          <Tab label="TV Series" />
-        </Tabs>
+        <div className="searchTabsRow">
+          <div className="searchSegmented" role="tablist" aria-label="Search type">
+            {[
+              { label: "All", value: 0 },
+              { label: "Movies", value: 1 },
+              { label: "TV Series", value: 2 },
+            ].map((tab) => (
+              <button
+                key={tab.value}
+                type="button"
+                role="tab"
+                aria-selected={type === tab.value}
+                className={`searchSegmented__btn ${
+                  type === tab.value ? "searchSegmented__btn--active" : ""
+                }`}
+                onClick={() => {
+                  setType(tab.value);
+                  setPage(1);
+                }}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
 
         {debouncedQuery && (
           <div className="searchFilters">

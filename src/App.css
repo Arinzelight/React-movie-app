@@ -7,10 +7,10 @@
 .app {
   min-height: 100vh;
   background-color: rgb(26, 26, 43);
-  /* background-color: #39445a; */
   color: white;
-  padding-top: 100px;
-  padding-bottom: 70px;
+  padding-top: 68px;
+  padding-bottom: 32px;
+  overflow-x: hidden;
 }
 
 
@@ -31,17 +31,11 @@
 
 
 
-@media (max-width: 700px) {
-  .app {
-    padding-top: 4rem;
-  }
-  .pageTitle{
-    padding: 0.8rem;
-  }
-
-}
-
 @media (max-width: 1000px) {
+  .app {
+    padding-top: 60px;
+    padding-bottom: 70px;
+  }
   .pageTitle {
     font-size: 4.4vw;
   }

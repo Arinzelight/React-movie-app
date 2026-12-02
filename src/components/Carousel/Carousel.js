@@ -1,5 +1,6 @@
 import axios from "axios";
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import AliceCarousel from "react-alice-carousel";
 import "react-alice-carousel/lib/alice-carousel.css";
 import { img_300, noPicture } from "../../config/config";
@@ -8,6 +9,7 @@ import "./Carousel.css";
 const handleDragStart = (e) => e.preventDefault();
 
 const Gallery = ({ id, media_type, cast: providedCast }) => {
+  const navigate = useNavigate();
   const [credits, setCredits] = useState(providedCast || []);
 
   useEffect(() => {
@@ -37,7 +39,19 @@ const Gallery = ({ id, media_type, cast: providedCast }) => {
   }
 
   const items = credits.slice(0, 20).map((c) => (
-    <div key={c.cast_id || c.credit_id || c.id} className="carouselItem">
+    <div
+      key={c.cast_id || c.credit_id || c.id}
+      className="carouselItem carouselItem--clickable"
+      onClick={() => navigate(`/person/${c.id}`)}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          navigate(`/person/${c.id}`);
+        }
+      }}
+    >
       <img
         src={c.profile_path ? `${img_300}/${c.profile_path}` : noPicture}
         alt={c?.name}

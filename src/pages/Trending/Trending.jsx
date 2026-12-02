@@ -9,9 +9,11 @@ import {
   ToggleButton,
   ToggleButtonGroup,
 } from "@mui/material";
+import HeroSpotlight from "../../components/HeroSpotlight/HeroSpotlight";
 import LoadingGrid from "../../components/LoadingGrid/LoadingGrid";
 import BasicPagination from "../../components/Pagination/BasicPagination";
 import SingleContent from "../../components/SingleContent/SingleContent";
+import useRecentlyViewed from "../../hooks/useRecentlyViewed";
 
 const darkTheme = createTheme({
   palette: {
@@ -28,6 +30,7 @@ const Trending = () => {
   const [numOfPages, setNumOfPages] = useState(10);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { history, clearRecentlyViewed } = useRecentlyViewed();
 
   const fetchTrending = useCallback(async () => {
     setLoading(true);
@@ -53,9 +56,9 @@ const Trending = () => {
 
   return (
     <div>
-      <span className="pageTitle">
-        Trending {timeWindow === "day" ? "Today" : "This Week"}
-      </span>
+      {!loading && page === 1 && content.length > 0 && (
+        <HeroSpotlight items={content} />
+      )}
 
       <ThemeProvider theme={darkTheme}>
         <div
@@ -137,6 +140,43 @@ const Trending = () => {
 
       {numOfPages > 1 && !loading && (
         <BasicPagination page={page} setPage={setPage} numOfPages={numOfPages} />
+      )}
+
+      {history.length > 0 && (
+        <section style={{ marginTop: 32 }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              marginBottom: 12,
+            }}
+          >
+            <h2 style={{ margin: 0, fontSize: "1.2rem", color: "#f1f5f9" }}>
+              Recently Viewed
+            </h2>
+            <Button
+              size="small"
+              onClick={clearRecentlyViewed}
+              sx={{ color: "#94a3b8" }}
+            >
+              Clear
+            </Button>
+          </div>
+          <div className="trending">
+            {history.slice(0, 6).map((item) => (
+              <SingleContent
+                key={`recent-${item.media_type}-${item.id}`}
+                id={item.id}
+                poster={item.poster}
+                title={item.title}
+                date={item.date}
+                media_type={item.media_type}
+                vote_average={item.vote_average}
+              />
+            ))}
+          </div>
+        </section>
       )}
     </div>
   );

@@ -7,15 +7,23 @@ import BookmarkBorderIcon from "@mui/icons-material/BookmarkBorder";
 import CloseIcon from "@mui/icons-material/Close";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
+import ShareIcon from "@mui/icons-material/Share";
 import StarIcon from "@mui/icons-material/Star";
 import {
   Alert,
   Button,
   Chip,
+  createTheme,
   Dialog,
   DialogContent,
+  FormControl,
   IconButton,
+  InputLabel,
+  MenuItem,
+  Select,
   Skeleton,
+  Snackbar,
+  ThemeProvider,
 } from "@mui/material";
 import Carousel from "../../components/Carousel/Carousel";
 import SingleContent from "../../components/SingleContent/SingleContent";
@@ -24,9 +32,18 @@ import {
   img_500,
   img_original,
   unavailable,
+  unavailableLandscape,
 } from "../../config/config";
+import useRecentlyViewed from "../../hooks/useRecentlyViewed";
 import useWatchlist from "../../hooks/useWatchlist";
 import "./Details.css";
+
+const darkTheme = createTheme({
+  palette: {
+    mode: "dark",
+    primary: { main: "#60a5fa" },
+  },
+});
 
 const formatRuntime = (minutes) => {
   if (!minutes || minutes <= 0) return null;
@@ -49,15 +66,20 @@ const Details = ({ mediaType: propMediaType }) => {
   const mediaType = propMediaType || paramMediaType;
   const navigate = useNavigate();
   const { isInWatchlist, toggleWatchlist } = useWatchlist();
+  const { addRecentlyViewed } = useRecentlyViewed();
 
   const [content, setContent] = useState(null);
   const [videos, setVideos] = useState([]);
   const [credits, setCredits] = useState({ cast: [], crew: [] });
   const [recommendations, setRecommendations] = useState([]);
   const [providers, setProviders] = useState(null);
+  const [reviews, setReviews] = useState([]);
+  const [selectedSeason, setSelectedSeason] = useState(1);
+  const [episodes, setEpisodes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [trailerOpen, setTrailerOpen] = useState(false);
+  const [shareToast, setShareToast] = useState(false);
 
   const apiKey = process.env.REACT_APP_API_KEY;
 
@@ -72,13 +94,14 @@ const Details = ({ mediaType: propMediaType }) => {
     setError(null);
 
     const base = `https://api.themoviedb.org/3/${mediaType}/${id}`;
-    const [detailRes, videoRes, creditRes, recRes, providerRes] =
+    const [detailRes, videoRes, creditRes, recRes, providerRes, reviewRes] =
       await Promise.allSettled([
         axios.get(`${base}?api_key=${apiKey}&language=en-US`),
         axios.get(`${base}/videos?api_key=${apiKey}&language=en-US`),
         axios.get(`${base}/credits?api_key=${apiKey}&language=en-US`),
         axios.get(`${base}/recommendations?api_key=${apiKey}&language=en-US&page=1`),
         axios.get(`${base}/watch/providers?api_key=${apiKey}`),
+        axios.get(`${base}/reviews?api_key=${apiKey}&language=en-US&page=1`),
       ]);
 
     if (detailRes.status === "rejected") {
@@ -87,7 +110,8 @@ const Details = ({ mediaType: propMediaType }) => {
       return;
     }
 
-    setContent(detailRes.value.data);
+    const detailData = detailRes.value.data;
+    setContent(detailData);
     setVideos(
       videoRes.status === "fulfilled" ? videoRes.value.data.results || [] : []
     );
@@ -101,6 +125,11 @@ const Details = ({ mediaType: propMediaType }) => {
         ? (recRes.value.data.results || []).slice(0, 12)
         : []
     );
+    setReviews(
+      reviewRes.status === "fulfilled"
+        ? (reviewRes.value.data.results || []).slice(0, 4)
+        : []
+    );
 
     if (providerRes.status === "fulfilled") {
       const results = providerRes.value.data.results || {};
@@ -109,14 +138,48 @@ const Details = ({ mediaType: propMediaType }) => {
       setProviders(null);
     }
 
+    if (mediaType === "tv" && detailData.seasons?.length) {
+      const firstRealSeason =
+        detailData.seasons.find((s) => s.season_number > 0)?.season_number ??
+        detailData.seasons[0].season_number;
+      setSelectedSeason(firstRealSeason);
+    }
+
+    addRecentlyViewed({
+      id: detailData.id,
+      poster: detailData.poster_path,
+      title: detailData.title || detailData.name,
+      date: detailData.release_date || detailData.first_air_date,
+      media_type: mediaType,
+      vote_average: detailData.vote_average,
+    });
+
     setLoading(false);
-  }, [apiKey, id, mediaType]);
+  }, [apiKey, id, mediaType, addRecentlyViewed]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
     setTrailerOpen(false);
     fetchAllDetails();
   }, [fetchAllDetails]);
+
+  useEffect(() => {
+    if (mediaType !== "tv" || !id || selectedSeason === undefined) return;
+    let active = true;
+    axios
+      .get(
+        `https://api.themoviedb.org/3/tv/${id}/season/${selectedSeason}?api_key=${apiKey}&language=en-US`
+      )
+      .then(({ data }) => {
+        if (active) setEpisodes(data.episodes || []);
+      })
+      .catch(() => {
+        if (active) setEpisodes([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [apiKey, id, mediaType, selectedSeason]);
 
   const trailerKey = useMemo(() => {
     const youtubeVideos = videos.filter((v) => v.site === "YouTube");
@@ -142,12 +205,28 @@ const Details = ({ mediaType: propMediaType }) => {
         role: "Creator",
       }));
     }
-    const directors = (credits.crew || [])
+    return (credits.crew || [])
       .filter((c) => c.job === "Director")
       .slice(0, 3)
       .map((c) => ({ name: c.name, role: "Director" }));
-    return directors;
   }, [content, credits.crew, mediaType]);
+
+  const handleShare = async () => {
+    const title = content?.title || content?.name || "Check this out";
+    const url = window.location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, url });
+        return;
+      } catch {
+        // fallback to clipboard
+      }
+    }
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(url);
+      setShareToast(true);
+    }
+  };
 
   if (loading) {
     return (
@@ -301,10 +380,17 @@ const Details = ({ mediaType: propMediaType }) => {
                     key={g.id}
                     label={g.name}
                     size="small"
+                    clickable
                     variant="outlined"
+                    onClick={() =>
+                      navigate(
+                        `/${mediaType === "tv" ? "series" : "movies"}?genre=${g.id}`
+                      )
+                    }
                     sx={{
                       color: "#e2e8f0",
                       borderColor: "rgba(255,255,255,0.25)",
+                      "&:hover": { bgcolor: "rgba(255,255,255,0.12)" },
                     }}
                   />
                 ))}
@@ -343,6 +429,18 @@ const Details = ({ mediaType: propMediaType }) => {
                 }}
               >
                 {saved ? "In Watchlist" : "Add to Watchlist"}
+              </Button>
+
+              <Button
+                variant="outlined"
+                startIcon={<ShareIcon />}
+                onClick={handleShare}
+                sx={{
+                  borderColor: "rgba(255,255,255,0.3)",
+                  color: "#f8fafc",
+                }}
+              >
+                Share
               </Button>
 
               {content.homepage && (
@@ -421,6 +519,91 @@ const Details = ({ mediaType: propMediaType }) => {
         </section>
       )}
 
+      {mediaType === "tv" && content.seasons?.length > 0 && (
+        <section className="detailsSection">
+          <div className="seasonHeader">
+            <h2 className="detailsSection__title" style={{ margin: 0 }}>
+              Episodes
+            </h2>
+            <ThemeProvider theme={darkTheme}>
+              <FormControl size="small" sx={{ minWidth: 180 }}>
+                <InputLabel>Season</InputLabel>
+                <Select
+                  value={selectedSeason}
+                  label="Season"
+                  onChange={(e) => setSelectedSeason(e.target.value)}
+                >
+                  {content.seasons.map((s) => (
+                    <MenuItem key={s.id} value={s.season_number}>
+                      {s.name} ({s.episode_count} eps)
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </ThemeProvider>
+          </div>
+
+          <div className="episodesList">
+            {episodes.map((ep) => (
+              <div key={ep.id} className="episodeCard">
+                <img
+                  src={
+                    ep.still_path
+                      ? `${img_300}${ep.still_path}`
+                      : unavailableLandscape
+                  }
+                  alt={ep.name}
+                  className="episodeCard__still"
+                  loading="lazy"
+                />
+                <div className="episodeCard__body">
+                  <div className="episodeCard__top">
+                    <strong>
+                      E{ep.episode_number}. {ep.name}
+                    </strong>
+                    {ep.runtime && (
+                      <span className="episodeCard__meta">{ep.runtime}m</span>
+                    )}
+                  </div>
+                  {ep.air_date && (
+                    <span className="episodeCard__meta">{ep.air_date}</span>
+                  )}
+                  <p className="episodeCard__overview">
+                    {ep.overview || "No episode description available."}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {reviews.length > 0 && (
+        <section className="detailsSection">
+          <h2 className="detailsSection__title">User Reviews</h2>
+          <div className="reviewsGrid">
+            {reviews.map((rev) => (
+              <div key={rev.id} className="reviewCard">
+                <div className="reviewCard__header">
+                  <strong>{rev.author}</strong>
+                  {rev.author_details?.rating && (
+                    <span className="reviewCard__rating">
+                      <StarIcon sx={{ fontSize: 14, color: "#fbbf24" }} />
+                      {rev.author_details.rating}/10
+                    </span>
+                  )}
+                </div>
+                <p className="reviewCard__content">
+                  {rev.content.length > 360
+                    ? `${rev.content.slice(0, 360)}...`
+                    : rev.content}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {recommendations.length > 0 && (
         <section className="detailsSection">
           <h2 className="detailsSection__title">Recommended For You</h2>
@@ -472,6 +655,13 @@ const Details = ({ mediaType: propMediaType }) => {
           )}
         </DialogContent>
       </Dialog>
+
+      <Snackbar
+        open={shareToast}
+        autoHideDuration={2500}
+        onClose={() => setShareToast(false)}
+        message="Link copied to clipboard"
+      />
     </div>
   );
 };

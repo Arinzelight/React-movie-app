@@ -1,5 +1,7 @@
 import axios from "axios";
 import { useCallback, useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import ShuffleIcon from "@mui/icons-material/Shuffle";
 import { Alert, Button } from "@mui/material";
 import FilterBar from "../../components/FilterBar/FilterBar";
 import Genres from "../../components/Genres/Genres";
@@ -9,6 +11,10 @@ import SingleContent from "../../components/SingleContent/SingleContent";
 import useGenre from "../../hooks/useGenre";
 
 const Series = () => {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const initialGenreId = Number(searchParams.get("genre")) || null;
+
   const [genres, setGenres] = useState([]);
   const [selectedGenres, setSelectedGenres] = useState([]);
   const [page, setPage] = useState(1);
@@ -19,6 +25,15 @@ const Series = () => {
   const [year, setYear] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  useEffect(() => {
+    if (!initialGenreId || !genres.length) return;
+    const match = genres.find((g) => g.id === initialGenreId);
+    if (match) {
+      setSelectedGenres([match]);
+      setGenres((prev) => prev.filter((g) => g.id !== initialGenreId));
+    }
+  }, [initialGenreId, genres.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const genreforURL = useGenre(selectedGenres);
 
@@ -67,9 +82,36 @@ const Series = () => {
     setPage(1);
   };
 
+  const handleSurpriseMe = () => {
+    if (!content.length) return;
+    const pick = content[Math.floor(Math.random() * content.length)];
+    navigate(`/tv/${pick.id}`);
+  };
+
   return (
     <div>
-      <span className="pageTitle">Discover Series</span>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: 10,
+        }}
+      >
+        <span className="pageTitle">Discover Series</span>
+        <Button
+          size="small"
+          variant="outlined"
+          startIcon={<ShuffleIcon />}
+          onClick={handleSurpriseMe}
+          disabled={!content.length}
+          sx={{ color: "#93c5fd", borderColor: "rgba(147,197,253,0.4)" }}
+        >
+          Surprise Me
+        </Button>
+      </div>
+
       <Genres
         type="tv"
         selectedGenres={selectedGenres}
@@ -120,7 +162,7 @@ const Series = () => {
             />
           ))}
           {!error && content.length === 0 && (
-            <p style={{ color: "#94a3b8", padding: "32px 0" }}>
+            <p style={{ color: "#94a3b8", padding: "32px 0", gridColumn: "1 / -1" }}>
               No TV series match the selected filters.
             </p>
           )}

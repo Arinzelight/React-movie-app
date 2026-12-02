@@ -15,9 +15,25 @@ const StyledBottomNavigation = styled(BottomNavigation)({
   width: "100%",
   position: "fixed",
   bottom: 0,
+  left: 0,
   backgroundColor: "rgb(20, 22, 36)",
   borderTop: "1px solid rgba(255, 255, 255, 0.08)",
   zIndex: 100,
+  "& .MuiBottomNavigationAction-root": {
+    minWidth: 0,
+    flex: 1,
+    padding: "6px 4px",
+  },
+  "& .MuiBottomNavigationAction-label": {
+    fontSize: "0.7rem",
+    whiteSpace: "nowrap",
+  },
+  "& .MuiBottomNavigationAction-label.Mui-selected": {
+    fontSize: "0.72rem",
+  },
+  "@media (min-width: 1001px)": {
+    display: "none",
+  },
 });
 
 const ROUTES = ["/", "/movies", "/series", "/search", "/watchlist"];
