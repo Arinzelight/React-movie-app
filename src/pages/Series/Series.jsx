@@ -1,7 +1,10 @@
 import axios from "axios";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { Alert, Button } from "@mui/material";
+import FilterBar from "../../components/FilterBar/FilterBar";
 import Genres from "../../components/Genres/Genres";
-import BasicPagination from "../../components/Pagination/BasicPagination.js";
+import LoadingGrid from "../../components/LoadingGrid/LoadingGrid";
+import BasicPagination from "../../components/Pagination/BasicPagination";
 import SingleContent from "../../components/SingleContent/SingleContent";
 import useGenre from "../../hooks/useGenre";
 
@@ -10,23 +13,59 @@ const Series = () => {
   const [selectedGenres, setSelectedGenres] = useState([]);
   const [page, setPage] = useState(1);
   const [content, setContent] = useState([]);
-  const [numOfPages, setNumOfPages] = useState();
+  const [numOfPages, setNumOfPages] = useState(0);
+  const [minRating, setMinRating] = useState(0);
+  const [sortBy, setSortBy] = useState("popularity.desc");
+  const [year, setYear] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
   const genreforURL = useGenre(selectedGenres);
 
-  const fetchSeries = async () => {
-    const { data } = await axios.get(
-      `https://api.themoviedb.org/3/discover/tv?api_key=${process.env.REACT_APP_API_KEY}&language=en-US&sort_by=popularity.desc&include_adult=false&include_video=false&page=${page}&with_genres=${genreforURL}`
-    );
-    setContent(data.results);
-    setNumOfPages(data.total_pages);
-    // console.log(data);
-  };
+  const fetchSeries = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const params = new URLSearchParams({
+        api_key: process.env.REACT_APP_API_KEY,
+        language: "en-US",
+        sort_by: sortBy,
+        include_adult: "false",
+        include_null_first_air_dates: "false",
+        page: String(page),
+      });
+
+      if (genreforURL) params.set("with_genres", genreforURL);
+      if (minRating > 0) params.set("vote_average.gte", String(minRating));
+      if (minRating > 0 || sortBy === "vote_average.desc") {
+        params.set("vote_count.gte", "50");
+      }
+      if (year) params.set("first_air_date_year", year);
+
+      const { data } = await axios.get(
+        `https://api.themoviedb.org/3/discover/tv?${params.toString()}`
+      );
+      setContent(data.results || []);
+      setNumOfPages(data.total_pages || 0);
+    } catch (err) {
+      console.error(err);
+      setError("Failed to load TV series. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }, [genreforURL, page, minRating, sortBy, year]);
 
   useEffect(() => {
-    window.scroll(0, 0);
+    window.scrollTo(0, 0);
     fetchSeries();
-    // eslint-disable-next-line
-  }, [genreforURL, page]);
+  }, [fetchSeries]);
+
+  const handleReset = () => {
+    setMinRating(0);
+    setSortBy("popularity.desc");
+    setYear("");
+    setPage(1);
+  };
 
   return (
     <div>
@@ -39,9 +78,37 @@ const Series = () => {
         setGenres={setGenres}
         setPage={setPage}
       />
-      <div className="trending">
-        {content &&
-          content.map((c) => (
+      <FilterBar
+        type="tv"
+        minRating={minRating}
+        setMinRating={setMinRating}
+        sortBy={sortBy}
+        setSortBy={setSortBy}
+        year={year}
+        setYear={setYear}
+        setPage={setPage}
+        onReset={handleReset}
+      />
+
+      {error && (
+        <Alert
+          severity="error"
+          sx={{ mb: 2 }}
+          action={
+            <Button color="inherit" size="small" onClick={fetchSeries}>
+              Retry
+            </Button>
+          }
+        >
+          {error}
+        </Alert>
+      )}
+
+      {loading ? (
+        <LoadingGrid />
+      ) : (
+        <div className="trending">
+          {content.map((c) => (
             <SingleContent
               key={c.id}
               id={c.id}
@@ -52,9 +119,16 @@ const Series = () => {
               vote_average={c.vote_average}
             />
           ))}
-      </div>
-      {numOfPages > 1 && (
-        <BasicPagination setPage={setPage} numOfPages={numOfPages} />
+          {!error && content.length === 0 && (
+            <p style={{ color: "#94a3b8", padding: "32px 0" }}>
+              No TV series match the selected filters.
+            </p>
+          )}
+        </div>
+      )}
+
+      {numOfPages > 1 && !loading && (
+        <BasicPagination page={page} setPage={setPage} numOfPages={numOfPages} />
       )}
     </div>
   );

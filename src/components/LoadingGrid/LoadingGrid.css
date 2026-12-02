@@ -1,0 +1,8 @@
+.loadingCard {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px;
+  margin: 0;
+}

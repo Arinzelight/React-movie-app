@@ -7,54 +7,67 @@ import "./Carousel.css";
 
 const handleDragStart = (e) => e.preventDefault();
 
-const Gallery = ({ id, media_type }) => {
-  const [credits, setCredits] = useState([]);
+const Gallery = ({ id, media_type, cast: providedCast }) => {
+  const [credits, setCredits] = useState(providedCast || []);
 
-  const items = credits.map((c) => (
-    <div className="carouselItem">
+  useEffect(() => {
+    if (Array.isArray(providedCast)) {
+      setCredits(providedCast);
+      return;
+    }
+
+    const fetchCredits = async () => {
+      try {
+        const { data } = await axios.get(
+          `https://api.themoviedb.org/3/${media_type}/${id}/credits?api_key=${process.env.REACT_APP_API_KEY}&language=en-US`
+        );
+        setCredits(data.cast || []);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    if (id && media_type) {
+      fetchCredits();
+    }
+  }, [id, media_type, providedCast]);
+
+  if (!credits.length) {
+    return null;
+  }
+
+  const items = credits.slice(0, 20).map((c) => (
+    <div key={c.cast_id || c.credit_id || c.id} className="carouselItem">
       <img
         src={c.profile_path ? `${img_300}/${c.profile_path}` : noPicture}
         alt={c?.name}
         onDragStart={handleDragStart}
         className="carouselItem__img"
+        loading="lazy"
       />
       <b className="carouselItem__txt">{c?.name}</b>
+      {c?.character && (
+        <span className="carouselItem__role">{c.character}</span>
+      )}
     </div>
   ));
 
   const responsive = {
-    0: {
-      items: 3,
-    },
-    512: {
-      items: 5,
-    },
-    1024: {
-      items: 7,
-    },
+    0: { items: 3 },
+    512: { items: 5 },
+    1024: { items: 7 },
   };
-
-  const fetchCredits = async () => {
-    const { data } = await axios.get(
-      `https://api.themoviedb.org/3/${media_type}/${id}/credits?api_key=${process.env.REACT_APP_API_KEY}&language=en-US`
-    );
-    setCredits(data.cast);
-  };
-
-  useEffect(() => {
-    fetchCredits();
-    // eslint-disable-next-line
-  }, []);
 
   return (
     <AliceCarousel
       mouseTracking
-      infinite
+      infinite={credits.length > 7}
       disableDotsControls
       disableButtonsControls
       responsive={responsive}
       items={items}
-      autoPlay
+      autoPlay={credits.length > 7}
+      autoPlayInterval={3000}
     />
   );
 };

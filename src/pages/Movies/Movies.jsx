@@ -1,33 +1,71 @@
 import axios from "axios";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { Alert, Button } from "@mui/material";
+import FilterBar from "../../components/FilterBar/FilterBar";
 import Genres from "../../components/Genres/Genres";
+import LoadingGrid from "../../components/LoadingGrid/LoadingGrid";
+import BasicPagination from "../../components/Pagination/BasicPagination";
 import SingleContent from "../../components/SingleContent/SingleContent";
 import useGenre from "../../hooks/useGenre";
-import BasicPagination from "../../components/Pagination/BasicPagination";
 
 const Movies = () => {
   const [genres, setGenres] = useState([]);
   const [selectedGenres, setSelectedGenres] = useState([]);
   const [page, setPage] = useState(1);
   const [content, setContent] = useState([]);
-  const [numOfPages, setNumOfPages] = useState();
-  const genreforURL = useGenre(selectedGenres);
-  // console.log(selectedGenres);
+  const [numOfPages, setNumOfPages] = useState(0);
+  const [minRating, setMinRating] = useState(0);
+  const [sortBy, setSortBy] = useState("popularity.desc");
+  const [year, setYear] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  const fetchMovies = async () => {
-    const { data } = await axios.get(
-      `https://api.themoviedb.org/3/discover/movie?api_key=${process.env.REACT_APP_API_KEY}&language=en-US&sort_by=popularity.desc&include_adult=false&include_video=false&page=${page}&with_genres=${genreforURL}`
-    );
-    setContent(data.results);
-    console.log(data)
-    setNumOfPages(data.total_pages);
-  };
-  
+  const genreforURL = useGenre(selectedGenres);
+
+  const fetchMovies = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const params = new URLSearchParams({
+        api_key: process.env.REACT_APP_API_KEY,
+        language: "en-US",
+        sort_by: sortBy,
+        include_adult: "false",
+        include_video: "false",
+        page: String(page),
+      });
+
+      if (genreforURL) params.set("with_genres", genreforURL);
+      if (minRating > 0) params.set("vote_average.gte", String(minRating));
+      if (minRating > 0 || sortBy === "vote_average.desc") {
+        params.set("vote_count.gte", "50");
+      }
+      if (year) params.set("primary_release_year", year);
+
+      const { data } = await axios.get(
+        `https://api.themoviedb.org/3/discover/movie?${params.toString()}`
+      );
+      setContent(data.results || []);
+      setNumOfPages(data.total_pages || 0);
+    } catch (err) {
+      console.error(err);
+      setError("Failed to load movies. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }, [genreforURL, page, minRating, sortBy, year]);
+
   useEffect(() => {
-    window.scroll(0, 0);
+    window.scrollTo(0, 0);
     fetchMovies();
-    // eslint-disable-next-line
-  }, [genreforURL, page]);
+  }, [fetchMovies]);
+
+  const handleReset = () => {
+    setMinRating(0);
+    setSortBy("popularity.desc");
+    setYear("");
+    setPage(1);
+  };
 
   return (
     <div>
@@ -40,9 +78,37 @@ const Movies = () => {
         setGenres={setGenres}
         setPage={setPage}
       />
-      <div className="trending">
-        {content &&
-          content.map((c) => (
+      <FilterBar
+        type="movie"
+        minRating={minRating}
+        setMinRating={setMinRating}
+        sortBy={sortBy}
+        setSortBy={setSortBy}
+        year={year}
+        setYear={setYear}
+        setPage={setPage}
+        onReset={handleReset}
+      />
+
+      {error && (
+        <Alert
+          severity="error"
+          sx={{ mb: 2 }}
+          action={
+            <Button color="inherit" size="small" onClick={fetchMovies}>
+              Retry
+            </Button>
+          }
+        >
+          {error}
+        </Alert>
+      )}
+
+      {loading ? (
+        <LoadingGrid />
+      ) : (
+        <div className="trending">
+          {content.map((c) => (
             <SingleContent
               key={c.id}
               id={c.id}
@@ -53,9 +119,16 @@ const Movies = () => {
               vote_average={c.vote_average}
             />
           ))}
-      </div>
-      {numOfPages > 1 && (
-        <BasicPagination setPage={setPage} numOfPages={numOfPages} />
+          {!error && content.length === 0 && (
+            <p style={{ color: "#94a3b8", padding: "32px 0" }}>
+              No movies match the selected filters.
+            </p>
+          )}
+        </div>
+      )}
+
+      {numOfPages > 1 && !loading && (
+        <BasicPagination page={page} setPage={setPage} numOfPages={numOfPages} />
       )}
     </div>
   );

@@ -1,11 +1,31 @@
 .carouselItem {
-    display: flex;
-    flex-direction: column;
-    object-fit: contain;
-    padding: 10px;
-  }
-  .carouselItem__img {
-    border-radius: 10px;
-    margin-bottom: 5px;
-    box-shadow: 0px 0px 5px black;
-  }
+  display: flex;
+  flex-direction: column;
+  object-fit: contain;
+  padding: 8px;
+}
+
+.carouselItem__img {
+  border-radius: 10px;
+  margin-bottom: 6px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  width: 100%;
+}
+
+.carouselItem__txt {
+  font-size: 13px;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.carouselItem__role {
+  font-size: 11px;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
