@@ -20,20 +20,6 @@ export default function Footer() {
           </Link>
         ))}
       </nav>
-      <p className="siteFooter__tmdb">
-        <a
-          href="https://www.themoviedb.org"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="siteFooter__tmdbBadge"
-        >
-          TMDB
-        </a>
-        <span>
-          This product uses the TMDB API but is not endorsed or certified by
-          TMDB. Streaming availability by JustWatch.
-        </span>
-      </p>
       <p style={{ margin: 0 }}>
         © {new Date().getFullYear()} {SITE.name}. We don&apos;t host or link to
         pirated content.
