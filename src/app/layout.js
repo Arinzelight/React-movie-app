@@ -1,11 +1,12 @@
 import Script from "next/script";
 import { Montserrat } from "next/font/google";
-import Container from "@mui/material/Container";
 import "react-alice-carousel/lib/alice-carousel.css";
 import "./globals.css";
+import AdSlot from "@/components/AdSlot/AdSlot";
 import Footer from "@/components/Footer/Footer";
 import Header from "@/components/header/Header";
 import SimpleBottomNavigation from "@/components/MainNav";
+import Sidebar from "@/components/Sidebar/Sidebar";
 import EmotionRegistry from "@/components/providers/EmotionRegistry";
 import KeyboardShortcuts from "@/components/providers/KeyboardShortcuts";
 import { SITE } from "@/config/config";
@@ -53,10 +54,14 @@ export default function RootLayout({ children }) {
           <KeyboardShortcuts />
           <Header />
           <div className="app">
-            <Container>
-              <main>{children}</main>
+            <div className="siteShell">
+              <AdSlot position="leaderboard" />
+              <div className="siteGrid">
+                <main className="siteMain">{children}</main>
+                <Sidebar />
+              </div>
               <Footer />
-            </Container>
+            </div>
           </div>
           <SimpleBottomNavigation />
         </EmotionRegistry>

@@ -1,0 +1,124 @@
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.sideBox {
+  padding: 16px;
+  border-radius: 14px;
+  background: #1f2235;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.sideBox__title {
+  margin: 0 0 12px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #3b82f6;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #f1f5f9;
+}
+
+.sideBox__hint {
+  margin: -6px 0 10px;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.sideBox__more {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #93c5fd;
+}
+
+.sideList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sideList li + li {
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.sideItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 4px;
+  border-radius: 8px;
+  color: #e2e8f0;
+  text-decoration: none;
+}
+
+.sideItem:hover,
+.sideItem:focus-visible {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.sideItem__rank {
+  flex: 0 0 22px;
+  font-size: 18px;
+  font-weight: 800;
+  color: #60a5fa;
+  text-align: center;
+}
+
+.sideItem__thumb {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #161824;
+}
+
+.sideItem__text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.sideItem__name {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sideItem:hover .sideItem__name {
+  color: #93c5fd;
+}
+
+.sideItem__meta {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.sideItem__meta--free {
+  color: #6ee7b7;
+}
+
+.sidebar__sticky {
+  position: sticky;
+  top: 84px;
+}
+
+/* On phones/tablets the sidebar sits below the content: skip the tall unit. */
+@media (max-width: 1099px) {
+  .sidebar__sticky {
+    display: none;
+  }
+}

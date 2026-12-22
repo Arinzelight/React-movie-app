@@ -1,4 +1,5 @@
 import { cache } from "react";
+import Breadcrumbs from "@/components/Breadcrumbs/Breadcrumbs";
 import { notFound } from "next/navigation";
 import { img_500 } from "@/config/config";
 import { isNumericId, JsonLd, truncate } from "@/lib/seo";
@@ -73,6 +74,7 @@ export default async function Page({ params }) {
           jobTitle: person.known_for_department || undefined,
         }}
       />
+      <Breadcrumbs items={[{ name: "People" }, { name: person.name }]} />
       <Person key={person.id} person={person} credits={credits} />
     </>
   );

@@ -5,11 +5,11 @@ import Link from "next/link";
 import BookmarkIcon from "@mui/icons-material/Bookmark";
 import BookmarkBorderIcon from "@mui/icons-material/BookmarkBorder";
 import CloseIcon from "@mui/icons-material/Close";
+import DownloadIcon from "@mui/icons-material/Download";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import ShareIcon from "@mui/icons-material/Share";
 import StarIcon from "@mui/icons-material/Star";
-import TvIcon from "@mui/icons-material/Tv";
 import {
   Button,
   Chip,
@@ -24,9 +24,9 @@ import {
   Snackbar,
   ThemeProvider,
 } from "@mui/material";
-import BackButton from "../../components/BackButton/BackButton";
 import Carousel from "../../components/Carousel/Carousel";
 import SingleContent from "../../components/SingleContent/SingleContent";
+import AdSlot from "../../components/AdSlot/AdSlot";
 import WhereToWatch from "../../components/WhereToWatch/WhereToWatch";
 import {
   img_300,
@@ -73,7 +73,7 @@ const firstSeasonNumber = (seasons = []) =>
  * server with videos, credits, recommendations, watch/providers and reviews
  * appended, so the whole page is in the initial HTML.
  */
-const Details = ({ mediaType, content }) => {
+const Details = ({ mediaType, content, freeDownload = null }) => {
   const id = content.id;
   const { isInWatchlist, toggleWatchlist } = useWatchlist();
   const { addRecentlyViewed } = useRecentlyViewed();
@@ -85,7 +85,7 @@ const Details = ({ mediaType, content }) => {
   const reviews = (content.reviews?.results || []).slice(0, 4);
 
   const [selectedSeason, setSelectedSeason] = useState(() =>
-    firstSeasonNumber(content.seasons)
+    firstSeasonNumber(content.seasons),
   );
   const [episodes, setEpisodes] = useState([]);
   const [trailerOpen, setTrailerOpen] = useState(false);
@@ -106,7 +106,11 @@ const Details = ({ mediaType, content }) => {
   useEffect(() => {
     if (mediaType !== "tv" || !content.seasons?.length) return;
     const controller = new AbortController();
-    tmdbGet(`/tv/${id}/season/${selectedSeason}`, {}, { signal: controller.signal })
+    tmdbGet(
+      `/tv/${id}/season/${selectedSeason}`,
+      {},
+      { signal: controller.signal },
+    )
       .then((data) => setEpisodes(data.episodes || []))
       .catch(() => {
         if (!controller.signal.aborted) setEpisodes([]);
@@ -117,7 +121,7 @@ const Details = ({ mediaType, content }) => {
   const trailerKey = useMemo(() => {
     const youtubeVideos = videos.filter((v) => v.site === "YouTube");
     const officialTrailer = youtubeVideos.find(
-      (v) => v.type === "Trailer" && v.official
+      (v) => v.type === "Trailer" && v.official,
     );
     const anyTrailer = youtubeVideos.find((v) => v.type === "Trailer");
     const teaser = youtubeVideos.find((v) => v.type === "Teaser");
@@ -179,8 +183,6 @@ const Details = ({ mediaType, content }) => {
 
   return (
     <div className="detailsPage">
-      <BackButton />
-
       <div
         className="detailsHero"
         style={{
@@ -285,22 +287,34 @@ const Details = ({ mediaType, content }) => {
                 </Button>
               )}
 
-              {hasProviders && (
+              {freeDownload ? (
                 <Button
-                  variant="outlined"
-                  startIcon={<TvIcon />}
-                  onClick={() =>
-                    whereToWatchRef.current?.scrollIntoView({
-                      behavior: "smooth",
-                    })
-                  }
-                  sx={{
-                    borderColor: "rgba(96,165,250,0.5)",
-                    color: "#bfdbfe",
-                  }}
+                  variant="contained"
+                  color="success"
+                  startIcon={<DownloadIcon />}
+                  component={Link}
+                  href={`/free/${encodeURIComponent(freeDownload.identifier)}#download`}
                 >
-                  Where to Watch
+                  Free Download
                 </Button>
+              ) : (
+                hasProviders && (
+                  <Button
+                    variant="outlined"
+                    startIcon={<DownloadIcon />}
+                    onClick={() =>
+                      whereToWatchRef.current?.scrollIntoView({
+                        behavior: "smooth",
+                      })
+                    }
+                    sx={{
+                      borderColor: "rgba(96,165,250,0.5)",
+                      color: "#bfdbfe",
+                    }}
+                  >
+                    Watch &amp; Download
+                  </Button>
+                )
               )}
 
               <Button
@@ -388,9 +402,35 @@ const Details = ({ mediaType, content }) => {
         </div>
       </div>
 
+      {freeDownload && (
+        <section className="detailsSection freeBanner">
+          <div className="freeBanner__text">
+            <strong>{title} is free to watch and download</strong>
+            <span>
+              This film is{" "}
+              {freeDownload.license === "Public Domain"
+                ? "in the public domain"
+                : `released under ${freeDownload.license}`}
+              , hosted by the Internet Archive.
+            </span>
+          </div>
+          <Button
+            variant="contained"
+            color="success"
+            startIcon={<DownloadIcon />}
+            component={Link}
+            href={`/free/${encodeURIComponent(freeDownload.identifier)}#download`}
+          >
+            Download Free
+          </Button>
+        </section>
+      )}
+
       {hasProviders && (
         <WhereToWatch ref={whereToWatchRef} results={providers} title={title} />
       )}
+
+      <AdSlot position="inContent" />
 
       {credits.cast?.length > 0 && (
         <section className="detailsSection">
@@ -483,6 +523,8 @@ const Details = ({ mediaType, content }) => {
           </div>
         </section>
       )}
+
+      {recommendations.length > 0 && <AdSlot position="inFeed" />}
 
       {recommendations.length > 0 && (
         <section className="detailsSection">

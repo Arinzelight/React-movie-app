@@ -1,4 +1,5 @@
 import { cache } from "react";
+import Breadcrumbs from "@/components/Breadcrumbs/Breadcrumbs";
 import { notFound } from "next/navigation";
 import { isNumericId, JsonLd, truncate } from "@/lib/seo";
 import { archiveThumb, getFreeFilm, isOpenLicense } from "@/services/archive";
@@ -59,6 +60,9 @@ export default async function Page({ params }) {
           license: film.licenseUrl || undefined,
           isAccessibleForFree: true,
         }}
+      />
+      <Breadcrumbs
+        items={[{ name: "Free Movies", href: "/free" }, { name: film.title }]}
       />
       <FreeMovieDetails key={film.identifier} film={film} />
     </>

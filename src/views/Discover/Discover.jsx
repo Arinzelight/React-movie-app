@@ -1,9 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useRouter } from "next/navigation";
 import ShuffleIcon from "@mui/icons-material/Shuffle";
 import { Alert, Button } from "@mui/material";
+import AdSlot from "../../components/AdSlot/AdSlot";
 import FilterBar from "../../components/FilterBar/FilterBar";
 import Genres from "../../components/Genres/Genres";
 import LoadingGrid from "../../components/LoadingGrid/LoadingGrid";
@@ -27,10 +35,10 @@ const Discover = ({ type, allGenres, initialGenreIds = [], initialData }) => {
   const labels = LABELS[type];
 
   const [genres, setGenres] = useState(() =>
-    allGenres.filter((g) => !initialGenreIds.includes(g.id))
+    allGenres.filter((g) => !initialGenreIds.includes(g.id)),
   );
   const [selectedGenres, setSelectedGenres] = useState(() =>
-    allGenres.filter((g) => initialGenreIds.includes(g.id))
+    allGenres.filter((g) => initialGenreIds.includes(g.id)),
   );
   const [page, setPage] = useState(1);
   const [content, setContent] = useState(initialData?.results || []);
@@ -44,7 +52,7 @@ const Discover = ({ type, allGenres, initialGenreIds = [], initialData }) => {
   const genreforURL = useGenre(selectedGenres);
   const filters = useMemo(
     () => ({ genres: genreforURL, page, minRating, sortBy, year }),
-    [genreforURL, page, minRating, sortBy, year]
+    [genreforURL, page, minRating, sortBy, year],
   );
   const filtersKey = JSON.stringify(filters);
   // Skip the first fetch: the server already rendered these results.
@@ -54,7 +62,10 @@ const Discover = ({ type, allGenres, initialGenreIds = [], initialData }) => {
     setLoading(true);
     setError(null);
     try {
-      const data = await tmdbGet(`/discover/${type}`, discoverParams(type, filters));
+      const data = await tmdbGet(
+        `/discover/${type}`,
+        discoverParams(type, filters),
+      );
       setContent(data.results || []);
       setNumOfPages(data.total_pages || 0);
     } catch (err) {
@@ -148,19 +159,27 @@ const Discover = ({ type, allGenres, initialGenreIds = [], initialData }) => {
         <LoadingGrid />
       ) : (
         <div className="trending">
-          {content.map((c) => (
-            <SingleContent
-              key={c.id}
-              id={c.id}
-              poster={c.poster_path}
-              title={c.title || c.name}
-              date={c.first_air_date || c.release_date}
-              media_type={type}
-              vote_average={c.vote_average}
-            />
+          {content.map((c, i) => (
+            <Fragment key={c.id}>
+              {i === 12 && <AdSlot position="inFeed" />}
+              <SingleContent
+                id={c.id}
+                poster={c.poster_path}
+                title={c.title || c.name}
+                date={c.first_air_date || c.release_date}
+                media_type={type}
+                vote_average={c.vote_average}
+              />
+            </Fragment>
           ))}
           {!error && content.length === 0 && (
-            <p style={{ color: "#94a3b8", padding: "32px 0", gridColumn: "1 / -1" }}>
+            <p
+              style={{
+                color: "#94a3b8",
+                padding: "32px 0",
+                gridColumn: "1 / -1",
+              }}
+            >
               No {labels.empty} match the selected filters.
             </p>
           )}
@@ -168,7 +187,11 @@ const Discover = ({ type, allGenres, initialGenreIds = [], initialData }) => {
       )}
 
       {numOfPages > 1 && !loading && (
-        <BasicPagination page={page} setPage={setPage} numOfPages={numOfPages} />
+        <BasicPagination
+          page={page}
+          setPage={setPage}
+          numOfPages={numOfPages}
+        />
       )}
     </div>
   );

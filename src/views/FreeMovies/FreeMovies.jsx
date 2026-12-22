@@ -1,10 +1,8 @@
 "use client";
 
 import React, { useEffect, useState, useTransition } from "react";
-import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import ClearIcon from "@mui/icons-material/Clear";
-import DownloadIcon from "@mui/icons-material/Download";
 import SearchIcon from "@mui/icons-material/Search";
 import {
   Alert,
@@ -17,14 +15,10 @@ import {
   Skeleton,
   ThemeProvider,
 } from "@mui/material";
+import AdSlot from "../../components/AdSlot/AdSlot";
+import FreeCard from "../../components/FreeCard/FreeCard";
 import BasicPagination from "../../components/Pagination/BasicPagination";
-import {
-  archiveThumb,
-  FREE_CATEGORIES,
-  FREE_SORTS,
-  licenseLabel,
-  PAGE_SIZE,
-} from "../../services/archive";
+import { FREE_CATEGORIES, FREE_SORTS, PAGE_SIZE } from "../../services/archive";
 import "./FreeMovies.css";
 
 const darkTheme = createTheme({
@@ -78,8 +72,8 @@ const FreeMovies = ({ result, error }) => {
       <p className="freeMovies__intro">
         Classic films, cartoons and open movies that are in the{" "}
         <strong>public domain</strong> or released under{" "}
-        <strong>Creative Commons</strong> licenses, so you can stream and download
-        them free and legally. Hosted by the{" "}
+        <strong>Creative Commons</strong> licenses, so you can stream and
+        download them free and legally. Hosted by the{" "}
         <a href="https://archive.org" target="_blank" rel="noopener noreferrer">
           Internet Archive
         </a>
@@ -134,7 +128,9 @@ const FreeMovies = ({ result, error }) => {
               clickable
               color={category === c.key ? "primary" : "default"}
               variant={category === c.key ? "filled" : "outlined"}
-              onClick={() => updateParams({ cat: c.key === "all" ? "" : c.key })}
+              onClick={() =>
+                updateParams({ cat: c.key === "all" ? "" : c.key })
+              }
             />
           ))}
         </div>
@@ -183,40 +179,17 @@ const FreeMovies = ({ result, error }) => {
           </p>
           <div
             className="trending"
-            style={{ opacity: isPending ? 0.45 : 1, transition: "opacity 0.2s" }}
+            style={{
+              opacity: isPending ? 0.45 : 1,
+              transition: "opacity 0.2s",
+            }}
             aria-busy={isPending}
           >
-            {result.items.map((item) => (
-              <Link
-                key={item.identifier}
-                href={`/free/${encodeURIComponent(item.identifier)}`}
-                className="freeCard"
-              >
-                <div className="freeCard__thumb">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={archiveThumb(item.identifier)}
-                    alt=""
-                    loading="lazy"
-                  />
-                  <span className="freeCard__license">
-                    {licenseLabel(item.licenseurl)}
-                  </span>
-                </div>
-                <div className="freeCard__body">
-                  <span className="freeCard__title">{item.title}</span>
-                  <span className="freeCard__meta">
-                    {item.year || "—"}
-                    {item.downloads > 0 && (
-                      <>
-                        {" "}
-                        · <DownloadIcon sx={{ fontSize: 13 }} />{" "}
-                        {Number(item.downloads).toLocaleString()}
-                      </>
-                    )}
-                  </span>
-                </div>
-              </Link>
+            {result.items.map((item, i) => (
+              <React.Fragment key={item.identifier}>
+                {i === 12 && <AdSlot position="inFeed" />}
+                <FreeCard item={item} />
+              </React.Fragment>
             ))}
           </div>
           {maxPages > 1 && (

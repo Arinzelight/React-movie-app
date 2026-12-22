@@ -65,3 +65,8 @@
 .whereToWatch__attribution a {
   color: #93c5fd;
 }
+
+.providerChip__dl {
+  display: inline-flex;
+  color: #6ee7b7;
+}

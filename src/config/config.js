@@ -1,4 +1,5 @@
 //image sizes for tmdb
+export const img_92 = "https://image.tmdb.org/t/p/w92";
 export const img_300 = "https://image.tmdb.org/t/p/w300";
 export const img_500 = "https://image.tmdb.org/t/p/w500";
 export const img_780 = "https://image.tmdb.org/t/p/w780";
@@ -28,3 +29,19 @@ export const SITE = {
   contactEmail: "contact@example.com",
   adsenseClient: process.env.NEXT_PUBLIC_ADSENSE_CLIENT || "",
 };
+
+// AdSense ad-unit ids ("data-ad-slot"). Create one display ad unit per
+// position in AdSense → Ads → By ad unit, then paste its id here (or set the
+// env var). A slot with no id renders nothing in production.
+export const AD_SLOTS = {
+  leaderboard: process.env.NEXT_PUBLIC_AD_SLOT_LEADERBOARD || "",
+  inFeed: process.env.NEXT_PUBLIC_AD_SLOT_IN_FEED || "",
+  inContent: process.env.NEXT_PUBLIC_AD_SLOT_IN_CONTENT || "",
+  sidebar: process.env.NEXT_PUBLIC_AD_SLOT_SIDEBAR || "",
+  sidebarSticky: process.env.NEXT_PUBLIC_AD_SLOT_SIDEBAR_STICKY || "",
+};
+
+// Show labelled grey boxes where ads will go (always on in `npm run dev`).
+export const SHOW_AD_PLACEHOLDERS =
+  process.env.NODE_ENV !== "production" ||
+  process.env.NEXT_PUBLIC_SHOW_AD_PLACEHOLDERS === "true";

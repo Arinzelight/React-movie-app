@@ -1,0 +1,48 @@
+.adSlot {
+  display: block;
+  width: 100%;
+  margin: 20px auto;
+  text-align: center;
+}
+
+.adSlot__label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.adSlot__box {
+  display: grid;
+  place-items: center;
+  border: 1px dashed rgba(148, 163, 184, 0.35);
+  border-radius: 10px;
+  background: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.02),
+    rgba(255, 255, 255, 0.02) 10px,
+    rgba(255, 255, 255, 0.04) 10px,
+    rgba(255, 255, 255, 0.04) 20px
+  );
+  color: #64748b;
+  font-size: 13px;
+}
+
+.adSlot--leaderboard {
+  max-width: 970px;
+  margin-top: 0;
+}
+
+.adSlot--sidebar,
+.adSlot--sidebarSticky {
+  max-width: 300px;
+  margin: 0 auto;
+}
+
+/* Spans the whole poster grid row. */
+.adSlot--inFeed {
+  grid-column: 1 / -1;
+  margin: 4px 0;
+}

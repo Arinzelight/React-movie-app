@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import {
   Alert,
   Button,
@@ -9,6 +10,8 @@ import {
   ToggleButton,
   ToggleButtonGroup,
 } from "@mui/material";
+import AdSlot from "../../components/AdSlot/AdSlot";
+import FreeCard from "../../components/FreeCard/FreeCard";
 import HeroSpotlight from "../../components/HeroSpotlight/HeroSpotlight";
 import LoadingGrid from "../../components/LoadingGrid/LoadingGrid";
 import BasicPagination from "../../components/Pagination/BasicPagination";
@@ -24,7 +27,7 @@ const darkTheme = createTheme({
 });
 
 /** Home page. `initialData` is today's trending page 1, rendered on the server. */
-const Trending = ({ initialData }) => {
+const Trending = ({ initialData, freeFilms = [] }) => {
   const [page, setPage] = useState(1);
   const [timeWindow, setTimeWindow] = useState("day");
   const [mediaFilter, setMediaFilter] = useState("all");
@@ -131,24 +134,63 @@ const Trending = ({ initialData }) => {
         <LoadingGrid />
       ) : (
         <div className="trending">
-          {content.map((c) => (
-            <SingleContent
-              key={`${c.media_type || mediaFilter}-${c.id}`}
-              id={c.id}
-              poster={c.poster_path}
-              title={c.title || c.name}
-              date={c.first_air_date || c.release_date}
-              media_type={
-                c.media_type || (mediaFilter === "all" ? "movie" : mediaFilter)
-              }
-              vote_average={c.vote_average}
-            />
+          {content.map((c, i) => (
+            <Fragment key={`${c.media_type || mediaFilter}-${c.id}`}>
+              {i === 12 && <AdSlot position="inFeed" />}
+              <SingleContent
+                id={c.id}
+                poster={c.poster_path}
+                title={c.title || c.name}
+                date={c.first_air_date || c.release_date}
+                media_type={
+                  c.media_type ||
+                  (mediaFilter === "all" ? "movie" : mediaFilter)
+                }
+                vote_average={c.vote_average}
+              />
+            </Fragment>
           ))}
         </div>
       )}
 
       {numOfPages > 1 && !loading && (
-        <BasicPagination page={page} setPage={setPage} numOfPages={numOfPages} />
+        <BasicPagination
+          page={page}
+          setPage={setPage}
+          numOfPages={numOfPages}
+        />
+      )}
+
+      {freeFilms.length > 0 && (
+        <section style={{ marginTop: 32 }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "baseline",
+              gap: 12,
+              marginBottom: 12,
+            }}
+          >
+            <h2 style={{ margin: 0, fontSize: "1.2rem", color: "#f1f5f9" }}>
+              Free to Download{" "}
+              <span style={{ fontSize: 13, fontWeight: 400, color: "#94a3b8" }}>
+                Public domain &amp; Creative Commons
+              </span>
+            </h2>
+            <Link
+              href="/free"
+              style={{ color: "#93c5fd", fontSize: 14, whiteSpace: "nowrap" }}
+            >
+              See all →
+            </Link>
+          </div>
+          <div className="freeRow">
+            {freeFilms.map((item) => (
+              <FreeCard key={item.identifier} item={item} />
+            ))}
+          </div>
+        </section>
       )}
 
       {history.length > 0 && (

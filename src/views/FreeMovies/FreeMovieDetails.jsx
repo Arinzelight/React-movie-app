@@ -5,7 +5,7 @@ import DownloadIcon from "@mui/icons-material/Download";
 import GavelIcon from "@mui/icons-material/Gavel";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import { Alert, Button, Chip } from "@mui/material";
-import BackButton from "../../components/BackButton/BackButton";
+import AdSlot from "../../components/AdSlot/AdSlot";
 import {
   archiveEmbed,
   archivePage,
@@ -31,8 +31,6 @@ const FreeMovieDetails = ({ film }) => {
 
   return (
     <div className="detailsPage">
-      <BackButton fallback="/free" />
-
       <div className="freeDetails__player">
         <iframe
           title={`${film.title} player`}
@@ -45,7 +43,9 @@ const FreeMovieDetails = ({ film }) => {
       <div className="freeDetails__head">
         <h1 className="freeDetails__title">
           {film.title}
-          {film.year && <span className="detailsHero__year"> ({film.year})</span>}
+          {film.year && (
+            <span className="detailsHero__year"> ({film.year})</span>
+          )}
         </h1>
         <div className="freeDetails__chips">
           <Chip
@@ -81,7 +81,27 @@ const FreeMovieDetails = ({ film }) => {
         </div>
       </div>
 
-      <section className="detailsSection">
+      {openLicense && film.downloads.length > 0 && (
+        <div className="freeDetails__cta">
+          <Button
+            variant="contained"
+            color="success"
+            size="large"
+            startIcon={<DownloadIcon />}
+            href={film.downloads[0].url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Download {film.downloads[0].name.split(".").pop().toUpperCase()}
+            {film.downloads[0].size ? ` (${film.downloads[0].size})` : ""}
+          </Button>
+          <Button variant="text" href="#download" sx={{ color: "#6ee7b7" }}>
+            Other formats
+          </Button>
+        </div>
+      )}
+
+      <section className="detailsSection" id="download">
         <h2 className="detailsSection__title">Download</h2>
         {!openLicense ? (
           <Alert severity="warning">
@@ -127,8 +147,8 @@ const FreeMovieDetails = ({ film }) => {
           >
             Internet Archive <OpenInNewIcon sx={{ fontSize: 12 }} />
           </a>
-          . License information is provided by the uploader. Check the
-          license before reusing a film commercially.
+          . License information is provided by the uploader. Check the license
+          before reusing a film commercially.
         </p>
       </section>
 
@@ -143,6 +163,8 @@ const FreeMovieDetails = ({ film }) => {
           )}
         </section>
       )}
+
+      <AdSlot position="inContent" />
 
       {film.subjects.length > 0 && (
         <div className="freeDetails__subjects">

@@ -14,7 +14,8 @@ This is a Movie App built with Next.js (App Router), React and Material-UI, fetc
 - **Search Functionality:** Easily search for specific movies or TV shows.
 - **Detailed Information:** View detailed information about each movie or TV show, including synopsis, release date, and rating.
 - **Where to Watch:** Per-country streaming, rental and purchase options (data by JustWatch via TMDB).
-- **Free & Legal Movies:** Stream and download public-domain and Creative Commons films from the Internet Archive.
+- **Free & Legal Movies:** Stream and download public-domain and Creative Commons films from the Internet Archive. Movie pages show a "Free Download" button when a legal free copy exists.
+- **Ad-ready layout:** Two-column layout with a sidebar and labelled AdSense positions.
 - **SEO-ready:** Server-rendered pages, per-title metadata, JSON-LD, sitemap.xml and robots.txt.
 - **Responsive Design:** The app is designed to be responsive, providing a seamless experience across different devices.
 
@@ -36,6 +37,7 @@ This is a Movie App built with Next.js (App Router), React and Material-UI, fetc
    - `TMDB_API_KEY`: your TMDB v3 API key. It is only used on the server; the browser talks to `/api/tmdb`.
    - `NEXT_PUBLIC_SITE_URL`: the public URL of the site (canonical URLs, sitemap, social cards).
    - `NEXT_PUBLIC_ADSENSE_CLIENT` (optional): your AdSense publisher id (`ca-pub-…`). Enables the AdSense script and `/ads.txt`.
+   - `NEXT_PUBLIC_AD_SLOT_*` (optional): ad-unit ids for each ad position (leaderboard, in-feed, in-content, sidebar, sticky sidebar). See `.env.example`. In `npm run dev` the positions show as labelled placeholders.
 3. **Run**:
    ```bash
    npm run dev     # development, http://localhost:3000

@@ -2,7 +2,6 @@
 
 import React, { useMemo, useState } from "react";
 import { Button, Chip } from "@mui/material";
-import BackButton from "../../components/BackButton/BackButton";
 import SingleContent from "../../components/SingleContent/SingleContent";
 import { img_500, noPicture } from "../../config/config";
 import "../Details/Details.css";
@@ -22,7 +21,6 @@ const Person = ({ person, credits }) => {
 
   return (
     <div className="personPage">
-      <BackButton />
 
       <div className="personHeader">
         {/* eslint-disable-next-line @next/next/no-img-element */}

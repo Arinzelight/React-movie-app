@@ -1,3 +1,4 @@
+import Breadcrumbs from "@/components/Breadcrumbs/Breadcrumbs";
 import RelatedPosts from "@/components/RelatedPosts/RelatedPosts";
 import Details from "@/views/Details/Details";
 import { JsonLd } from "@/lib/seo";
@@ -16,6 +17,12 @@ export default async function Page({ params }) {
   return (
     <>
       <JsonLd data={titleJsonLd("tv", content)} />
+      <Breadcrumbs
+        items={[
+          { name: "TV Series", href: "/series" },
+          { name: content.title || content.name },
+        ]}
+      />
       <Details key={content.id} mediaType="tv" content={content} />
       <RelatedPosts mediaType="tv" id={content.id} />
     </>

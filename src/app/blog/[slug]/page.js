@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import BackButton from "@/components/BackButton/BackButton";
+import AdSlot from "@/components/AdSlot/AdSlot";
+import Breadcrumbs from "@/components/Breadcrumbs/Breadcrumbs";
 import PostCard from "@/components/PostCard/PostCard";
 import SingleContent from "@/components/SingleContent/SingleContent";
 import { SITE } from "@/config/config";
@@ -12,6 +13,31 @@ import "./post.css";
 
 export const revalidate = 3600;
 export const dynamicParams = false;
+
+/**
+ * Splits article HTML after the paragraph closest to the middle, so an ad can
+ * sit mid-article. Short posts (< 6 paragraphs) aren't split.
+ */
+function splitForAd(html) {
+  const ends = [...html.matchAll(/<\/p>/g)].map((m) => m.index + 4);
+  if (ends.length < 6) return [html, ""];
+  // Only cut between top-level blocks (not inside a list, quote or table).
+  const balanced = (prefix) =>
+    ["blockquote", "ul", "ol", "table", "div"].every(
+      (tag) =>
+        (prefix.match(new RegExp(`<${tag}[\\s>]`, "g")) || []).length ===
+        (prefix.match(new RegExp(`</${tag}>`, "g")) || []).length,
+    );
+  const middle = Math.floor(ends.length / 2) - 1;
+  const order = ends
+    .map((_, i) => i)
+    .sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle));
+  const index = order.find(
+    (i) => i > 0 && i < ends.length - 1 && balanced(html.slice(0, ends[i])),
+  );
+  if (index === undefined) return [html, ""];
+  return [html.slice(0, ends[index]), html.slice(ends[index])];
+}
 
 export async function generateStaticParams() {
   return (await getAllPosts()).map((p) => ({ slug: p.slug }));
@@ -40,7 +66,10 @@ export async function generateMetadata({ params }) {
       tags: post.tags,
       images: cover ? [{ url: cover, alt: post.coverAlt }] : undefined,
     },
-    twitter: { card: "summary_large_image", images: cover ? [cover] : undefined },
+    twitter: {
+      card: "summary_large_image",
+      images: cover ? [cover] : undefined,
+    },
   };
 }
 
@@ -87,10 +116,14 @@ export default async function PostPage({ params }) {
           keywords: post.tags.join(", ") || undefined,
         }}
       />
-      <BackButton fallback="/blog" />
+      <Breadcrumbs
+        items={[{ name: "Blog", href: "/blog" }, { name: post.title }]}
+      />
 
       <header className="post__header">
-        {post.draft && <p className="post__draft">Draft: only visible in development</p>}
+        {post.draft && (
+          <p className="post__draft">Draft: only visible in development</p>
+        )}
         {post.tags.length > 0 && (
           <p className="post__tags">{post.tags.join(" · ")}</p>
         )}
@@ -99,7 +132,13 @@ export default async function PostPage({ params }) {
           {post.author && <>By {post.author} · </>}
           <time dateTime={post.date}>{formatPostDate(post.date)}</time>
           {post.updated && post.updated !== post.date && (
-            <> · Updated <time dateTime={post.updated}>{formatPostDate(post.updated)}</time></>
+            <>
+              {" "}
+              · Updated{" "}
+              <time dateTime={post.updated}>
+                {formatPostDate(post.updated)}
+              </time>
+            </>
           )}
           {" · "}
           {post.readingMinutes} min read
@@ -111,7 +150,26 @@ export default async function PostPage({ params }) {
         <img className="post__cover" src={cover} alt={post.coverAlt} />
       )}
 
-      <div className="prose" dangerouslySetInnerHTML={{ __html: post.html }} />
+      {(() => {
+        const [first, second] = splitForAd(post.html);
+        return (
+          <>
+            <div
+              className="prose"
+              dangerouslySetInnerHTML={{ __html: first }}
+            />
+            {second && (
+              <>
+                <AdSlot position="inContent" />
+                <div
+                  className="prose"
+                  dangerouslySetInnerHTML={{ __html: second }}
+                />
+              </>
+            )}
+          </>
+        );
+      })()}
 
       {titles.length > 0 && (
         <section className="post__section">
