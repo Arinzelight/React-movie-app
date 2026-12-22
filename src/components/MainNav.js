@@ -4,6 +4,7 @@ import BottomNavigationAction from "@mui/material/BottomNavigationAction";
 import Badge from "@mui/material/Badge";
 import BookmarkIcon from "@mui/icons-material/Bookmark";
 import MovieIcon from "@mui/icons-material/Movie";
+import CardGiftcardIcon from "@mui/icons-material/CardGiftcard";
 import SearchIcon from "@mui/icons-material/Search";
 import TvIcon from "@mui/icons-material/Tv";
 import WhatshotIcon from "@mui/icons-material/Whatshot";
@@ -36,14 +37,16 @@ const StyledBottomNavigation = styled(BottomNavigation)({
   },
 });
 
-const ROUTES = ["/", "/movies", "/series", "/search", "/watchlist"];
+const ROUTES = ["/", "/movies", "/series", "/free", "/search", "/watchlist"];
 
 export default function SimpleBottomNavigation() {
   const navigate = useNavigate();
   const location = useLocation();
   const { watchlist } = useWatchlist();
 
-  const currentIndex = ROUTES.indexOf(location.pathname);
+  const currentIndex = location.pathname.startsWith("/free/")
+    ? ROUTES.indexOf("/free")
+    : ROUTES.indexOf(location.pathname);
 
   return (
     <StyledBottomNavigation
@@ -72,11 +75,16 @@ export default function SimpleBottomNavigation() {
       />
       <BottomNavigationAction
         style={{ color: currentIndex === 3 ? "#60a5fa" : "#fff", fontWeight: "bold" }}
+        label="Free"
+        icon={<CardGiftcardIcon />}
+      />
+      <BottomNavigationAction
+        style={{ color: currentIndex === 4 ? "#60a5fa" : "#fff", fontWeight: "bold" }}
         label="Search"
         icon={<SearchIcon />}
       />
       <BottomNavigationAction
-        style={{ color: currentIndex === 4 ? "#60a5fa" : "#fff", fontWeight: "bold" }}
+        style={{ color: currentIndex === 5 ? "#60a5fa" : "#fff", fontWeight: "bold" }}
         label="Watchlist"
         icon={
           <Badge badgeContent={watchlist.length} color="primary" max={99}>

@@ -5,6 +5,8 @@ import "./App.css";
 import Header from "./components/header/Header";
 import SimpleBottomNavigation from "./components/MainNav";
 import Details from "./pages/Details/Details";
+import FreeMovieDetails from "./pages/FreeMovies/FreeMovieDetails";
+import FreeMovies from "./pages/FreeMovies/FreeMovies";
 import Movies from "./pages/Movies/Movies";
 import Person from "./pages/Person/Person";
 import Search from "./pages/Search/Search";
@@ -43,6 +45,8 @@ function App() {
             <Route path="/series" element={<Series />} />
             <Route path="/search" element={<Search />} />
             <Route path="/watchlist" element={<Watchlist />} />
+            <Route path="/free" element={<FreeMovies />} />
+            <Route path="/free/:identifier" element={<FreeMovieDetails />} />
             <Route path="/movie/:id" element={<Details mediaType="movie" />} />
             <Route path="/tv/:id" element={<Details mediaType="tv" />} />
             <Route path="/person/:id" element={<Person />} />

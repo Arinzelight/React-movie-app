@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -9,6 +15,7 @@ import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import ShareIcon from "@mui/icons-material/Share";
 import StarIcon from "@mui/icons-material/Star";
+import TvIcon from "@mui/icons-material/Tv";
 import {
   Alert,
   Button,
@@ -27,6 +34,7 @@ import {
 } from "@mui/material";
 import Carousel from "../../components/Carousel/Carousel";
 import SingleContent from "../../components/SingleContent/SingleContent";
+import WhereToWatch from "../../components/WhereToWatch/WhereToWatch";
 import {
   img_300,
   img_500,
@@ -80,6 +88,7 @@ const Details = ({ mediaType: propMediaType }) => {
   const [error, setError] = useState(null);
   const [trailerOpen, setTrailerOpen] = useState(false);
   const [shareToast, setShareToast] = useState(false);
+  const whereToWatchRef = useRef(null);
 
   const apiKey = process.env.REACT_APP_API_KEY;
 
@@ -132,8 +141,7 @@ const Details = ({ mediaType: propMediaType }) => {
     );
 
     if (providerRes.status === "fulfilled") {
-      const results = providerRes.value.data.results || {};
-      setProviders(results.US || Object.values(results)[0] || null);
+      setProviders(providerRes.value.data.results || null);
     } else {
       setProviders(null);
     }
@@ -290,7 +298,7 @@ const Details = ({ mediaType: propMediaType }) => {
       ? content.vote_average.toFixed(1)
       : "N/A";
 
-  const streamProviders = providers?.flatrate || providers?.rent || [];
+  const hasProviders = providers && Object.keys(providers).length > 0;
 
   return (
     <div className="detailsPage">
@@ -409,6 +417,24 @@ const Details = ({ mediaType: propMediaType }) => {
                 </Button>
               )}
 
+              {hasProviders && (
+                <Button
+                  variant="outlined"
+                  startIcon={<TvIcon />}
+                  onClick={() =>
+                    whereToWatchRef.current?.scrollIntoView({
+                      behavior: "smooth",
+                    })
+                  }
+                  sx={{
+                    borderColor: "rgba(96,165,250,0.5)",
+                    color: "#bfdbfe",
+                  }}
+                >
+                  Where to Watch
+                </Button>
+              )}
+
               <Button
                 variant={saved ? "contained" : "outlined"}
                 color={saved ? "warning" : "inherit"}
@@ -494,22 +520,8 @@ const Details = ({ mediaType: propMediaType }) => {
         </div>
       </div>
 
-      {streamProviders.length > 0 && (
-        <section className="detailsSection">
-          <h2 className="detailsSection__title">Where to Watch</h2>
-          <div className="providersRow">
-            {streamProviders.slice(0, 8).map((p) => (
-              <div key={p.provider_id} className="providerChip">
-                <img
-                  src={`${img_300}${p.logo_path}`}
-                  alt={p.provider_name}
-                  className="providerChip__logo"
-                />
-                <span>{p.provider_name}</span>
-              </div>
-            ))}
-          </div>
-        </section>
+      {hasProviders && (
+        <WhereToWatch ref={whereToWatchRef} results={providers} title={title} />
       )}
 
       {credits.cast?.length > 0 && (

@@ -12,6 +12,7 @@ const NAV_LINKS = [
   { label: "Trending", path: "/" },
   { label: "Movies", path: "/movies" },
   { label: "TV Series", path: "/series" },
+  { label: "Free Movies", path: "/free" },
 ];
 
 const Header = () => {
@@ -53,7 +54,10 @@ const Header = () => {
 
         <nav className="header__nav" aria-label="Primary navigation">
           {NAV_LINKS.map((link) => {
-            const active = location.pathname === link.path;
+            const active =
+              link.path === "/"
+                ? location.pathname === "/"
+                : location.pathname.startsWith(link.path);
             return (
               <button
                 key={link.path}

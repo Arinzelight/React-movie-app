@@ -1,0 +1,176 @@
+import React, { forwardRef, useEffect, useMemo, useState } from "react";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
+import PublicIcon from "@mui/icons-material/Public";
+import {
+  createTheme,
+  FormControl,
+  MenuItem,
+  Select,
+  ThemeProvider,
+} from "@mui/material";
+import { img_300 } from "../../config/config";
+import "./WhereToWatch.css";
+
+const REGION_STORAGE_KEY = "preferredWatchRegion";
+const FALLBACK_REGIONS = ["NG", "US", "GB"];
+
+// TMDB / JustWatch offer types, in the order users care about most.
+const OFFER_GROUPS = [
+  { key: "flatrate", label: "Stream", hint: "Included with subscription" },
+  { key: "free", label: "Free", hint: "Watch free, legally" },
+  { key: "ads", label: "Free with Ads", hint: "Ad-supported" },
+  { key: "rent", label: "Rent", hint: "Pay per title" },
+  { key: "buy", label: "Buy", hint: "Own it digitally" },
+];
+
+const darkTheme = createTheme({
+  palette: { mode: "dark", primary: { main: "#60a5fa" } },
+});
+
+const regionNames =
+  typeof Intl !== "undefined" && Intl.DisplayNames
+    ? new Intl.DisplayNames(["en"], { type: "region" })
+    : null;
+
+const regionLabel = (code) => {
+  try {
+    return regionNames?.of(code) || code;
+  } catch {
+    return code;
+  }
+};
+
+const browserRegion = () => {
+  const langs = navigator.languages?.length
+    ? navigator.languages
+    : [navigator.language];
+  for (const lang of langs) {
+    const match = /[-_]([A-Za-z]{2})$/.exec(lang || "");
+    if (match) return match[1].toUpperCase();
+  }
+  return null;
+};
+
+const pickInitialRegion = (available) => {
+  const candidates = [
+    localStorage.getItem(REGION_STORAGE_KEY),
+    browserRegion(),
+    ...FALLBACK_REGIONS,
+  ];
+  return candidates.find((c) => c && available.includes(c)) || available[0];
+};
+
+const WhereToWatch = forwardRef(({ results, title }, ref) => {
+  const regions = useMemo(
+    () =>
+      Object.keys(results || {}).sort((a, b) =>
+        regionLabel(a).localeCompare(regionLabel(b))
+      ),
+    [results]
+  );
+
+  const [region, setRegion] = useState(() => pickInitialRegion(regions));
+
+  // Re-pick when navigating to a different title with other regions.
+  useEffect(() => {
+    if (!regions.includes(region)) setRegion(pickInitialRegion(regions));
+  }, [regions, region]);
+
+  if (regions.length === 0) return null;
+
+  const regionData = results[region] || {};
+  const groups = OFFER_GROUPS.map((g) => ({
+    ...g,
+    providers: regionData[g.key] || [],
+  })).filter((g) => g.providers.length > 0);
+
+  const handleRegionChange = (e) => {
+    setRegion(e.target.value);
+    localStorage.setItem(REGION_STORAGE_KEY, e.target.value);
+  };
+
+  return (
+    <section className="detailsSection whereToWatch" ref={ref}>
+      <div className="whereToWatch__header">
+        <h2 className="detailsSection__title" style={{ margin: 0 }}>
+          Where to Watch
+        </h2>
+        <ThemeProvider theme={darkTheme}>
+          <FormControl size="small" sx={{ minWidth: 200 }}>
+            <Select
+              value={regions.includes(region) ? region : ""}
+              onChange={handleRegionChange}
+              startAdornment={
+                <PublicIcon sx={{ fontSize: 18, mr: 1, color: "#93c5fd" }} />
+              }
+              aria-label="Choose your country"
+              MenuProps={{ PaperProps: { sx: { maxHeight: 360 } } }}
+            >
+              {regions.map((code) => (
+                <MenuItem key={code} value={code}>
+                  {regionLabel(code)}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        </ThemeProvider>
+      </div>
+
+      {groups.length === 0 ? (
+        <p className="whereToWatch__empty">
+          {title} isn't available on any service in {regionLabel(region)} right
+          now. Try another country.
+        </p>
+      ) : (
+        <div className="whereToWatch__groups">
+          {groups.map((group) => (
+            <div key={group.key} className="whereToWatch__group">
+              <div className="whereToWatch__groupHead">
+                <span className="whereToWatch__groupLabel">{group.label}</span>
+                <span className="whereToWatch__groupHint">{group.hint}</span>
+              </div>
+              <div className="providersRow">
+                {group.providers.map((p) => (
+                  <a
+                    key={p.provider_id}
+                    className="providerChip providerChip--link"
+                    href={regionData.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={`${group.label} ${title} on ${p.provider_name}`}
+                  >
+                    <img
+                      src={`${img_300}${p.logo_path}`}
+                      alt=""
+                      className="providerChip__logo"
+                      loading="lazy"
+                    />
+                    <span>{p.provider_name}</span>
+                    <OpenInNewIcon sx={{ fontSize: 14, opacity: 0.6 }} />
+                  </a>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <p className="whereToWatch__attribution">
+        Many services let you download titles for offline viewing in their
+        apps. Availability data provided by{" "}
+        <a
+          href="https://www.justwatch.com"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          JustWatch
+        </a>
+        .
+      </p>
+    </section>
+  );
+});
+
+WhereToWatch.displayName = "WhereToWatch";
+
+export default WhereToWatch;
