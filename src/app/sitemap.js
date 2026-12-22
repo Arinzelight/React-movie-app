@@ -1,5 +1,6 @@
 import { SITE } from "@/config/config";
 import { getAllPosts } from "@/lib/blog";
+import { titlePath } from "@/lib/slug";
 import { tmdbSafe } from "@/lib/tmdb";
 import { searchFreeFilms } from "@/services/archive";
 
@@ -32,10 +33,17 @@ const PAGES_PER_SOURCE = 3;
 async function titleUrls() {
   const requests = TITLE_SOURCES.flatMap(([path, type]) =>
     Array.from({ length: PAGES_PER_SOURCE }, (_, i) =>
-      tmdbSafe(path, { page: i + 1 }, { revalidate: 86400 }, { results: [] }).then(
-        (data) => (data.results || []).map((item) => `/${type}/${item.id}`)
-      )
-    )
+      tmdbSafe(
+        path,
+        { page: i + 1 },
+        { revalidate: 86400 },
+        { results: [] },
+      ).then((data) =>
+        (data.results || []).map((item) =>
+          titlePath(type, item.id, item.title || item.name),
+        ),
+      ),
+    ),
   );
   return [...new Set((await Promise.all(requests)).flat())];
 }
@@ -43,10 +51,10 @@ async function titleUrls() {
 async function freeFilmUrls() {
   try {
     const pages = await Promise.all(
-      [1, 2, 3, 4].map((page) => searchFreeFilms({ page }))
+      [1, 2, 3, 4].map((page) => searchFreeFilms({ page })),
     );
     return pages.flatMap((p) =>
-      p.items.map((item) => `/free/${encodeURIComponent(item.identifier)}`)
+      p.items.map((item) => `/free/${encodeURIComponent(item.identifier)}`),
     );
   } catch {
     return [];

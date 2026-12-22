@@ -4,6 +4,7 @@ import StarIcon from "@mui/icons-material/Star";
 import AdSlot from "@/components/AdSlot/AdSlot";
 import { img_92, unavailable } from "@/config/config";
 import { formatPostDate, getAllPosts } from "@/lib/blog";
+import { titlePath } from "@/lib/slug";
 import { tmdbSafe } from "@/lib/tmdb";
 import {
   archiveThumb,
@@ -49,7 +50,7 @@ export default async function Sidebar() {
               return (
                 <li key={`${item.media_type}-${item.id}`}>
                   <Link
-                    href={`/${item.media_type}/${item.id}`}
+                    href={titlePath(item.media_type, item.id, name)}
                     className="sideItem"
                   >
                     <span className="sideItem__rank">{i + 1}</span>

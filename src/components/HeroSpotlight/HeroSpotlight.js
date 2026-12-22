@@ -10,6 +10,7 @@ import StarIcon from "@mui/icons-material/Star";
 import { Button, Chip, Dialog, DialogContent, IconButton } from "@mui/material";
 import { img_original } from "../../config/config";
 import { tmdbGet } from "../../lib/tmdbClient";
+import { titlePath } from "../../lib/slug";
 import "../../views/Details/Details.css";
 import "./HeroSpotlight.css";
 
@@ -35,9 +36,10 @@ const HeroSpotlight = ({ items = [] }) => {
   const active = featured[index] || featured[0];
   const mediaType = active.media_type || "movie";
   const title = active.title || active.name;
+  const detailsHref = titlePath(mediaType, active.id, title);
   const year = (active.release_date || active.first_air_date || "").substring(
     0,
-    4
+    4,
   );
   const rating =
     typeof active.vote_average === "number" && active.vote_average > 0
@@ -57,10 +59,10 @@ const HeroSpotlight = ({ items = [] }) => {
         setTrailerKey(key);
         setTrailerOpen(true);
       } else {
-        router.push(`/${mediaType}/${active.id}`);
+        router.push(detailsHref);
       }
     } catch {
-      router.push(`/${mediaType}/${active.id}`);
+      router.push(detailsHref);
     }
   };
 
@@ -98,7 +100,7 @@ const HeroSpotlight = ({ items = [] }) => {
         </div>
 
         <h2 className="heroSpotlight__title">
-          <Link href={`/${mediaType}/${active.id}`}>{title}</Link>
+          <Link href={detailsHref}>{title}</Link>
         </h2>
         <p className="heroSpotlight__overview">{active.overview}</p>
 
@@ -115,11 +117,14 @@ const HeroSpotlight = ({ items = [] }) => {
             variant="outlined"
             startIcon={<InfoOutlinedIcon />}
             component={Link}
-            href={`/${mediaType}/${active.id}`}
+            href={detailsHref}
             sx={{
               color: "#fff",
               borderColor: "rgba(255,255,255,0.4)",
-              "&:hover": { borderColor: "#fff", bgcolor: "rgba(255,255,255,0.1)" },
+              "&:hover": {
+                borderColor: "#fff",
+                bgcolor: "rgba(255,255,255,0.1)",
+              },
             }}
           >
             View Details

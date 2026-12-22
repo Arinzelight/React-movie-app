@@ -9,6 +9,7 @@ import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
 import { img_300, unavailable } from "../../config/config";
 import useWatchlist from "../../hooks/useWatchlist";
+import { titlePath } from "../../lib/slug";
 import "./SingleContent.css";
 
 const SingleContent = ({
@@ -31,8 +32,8 @@ const SingleContent = ({
     vote_average >= 7.5
       ? "ratingPill--high"
       : vote_average >= 6
-      ? "ratingPill--mid"
-      : "ratingPill--low";
+        ? "ratingPill--mid"
+        : "ratingPill--low";
 
   const handleWatchlistClick = (e) => {
     e.preventDefault();
@@ -51,20 +52,20 @@ const SingleContent = ({
     <div className="media">
       <Tooltip title={saved ? "Remove from Watchlist" : "Add to Watchlist"}>
         <IconButton
-            size="small"
-            className={`watchlistBtn ${saved ? "watchlistBtn--saved" : ""}`}
-            onClick={handleWatchlistClick}
-            aria-label={saved ? "Remove from Watchlist" : "Add to Watchlist"}
-          >
-            {saved ? (
-              <BookmarkIcon sx={{ fontSize: 18 }} />
-            ) : (
-              <BookmarkBorderIcon sx={{ fontSize: 18 }} />
-            )}
-          </IconButton>
+          size="small"
+          className={`watchlistBtn ${saved ? "watchlistBtn--saved" : ""}`}
+          onClick={handleWatchlistClick}
+          aria-label={saved ? "Remove from Watchlist" : "Add to Watchlist"}
+        >
+          {saved ? (
+            <BookmarkIcon sx={{ fontSize: 18 }} />
+          ) : (
+            <BookmarkBorderIcon sx={{ fontSize: 18 }} />
+          )}
+        </IconButton>
       </Tooltip>
 
-      <Link href={`/${media_type}/${id}`} className="media__link">
+      <Link href={titlePath(media_type, id, title)} className="media__link">
         <div className="posterWrapper">
           <span className={`ratingPill ${ratingClass}`}>
             <StarIcon sx={{ fontSize: 13 }} />

@@ -35,11 +35,11 @@ The block between the `---` lines at the top of the file controls how the post a
 | `updated` | Optional | Date of your last significant edit |
 | `draft` | Optional | `true` hides the post on the live site |
 
-The number in `movie/550` is the TMDB id. It's the number in the address bar on this site's movie page, e.g. `/movie/550`.
+The number in `movie/550` is the TMDB id. It's the number at the start of the address on this site's movie page, e.g. `/movie/550-fight-club`.
 
 ## 3. Link titles from your post
 
-Every entry in `titles` gets a poster card under the article (see "In this article" below), and the article automatically appears in a **From the blog** section on that movie or show's page. Inside the text you can link to them too, like [Fight Club](/movie/550) or [Breaking Bad](/tv/1396).
+Every entry in `titles` gets a poster card under the article (see "In this article" below), and the article automatically appears in a **From the blog** section on that movie or show's page. Inside the text you can link to them too, like [Fight Club](/movie/550-fight-club) or [Breaking Bad](/tv/1396-breaking-bad).
 
 ## 4. Write something only you could write
 

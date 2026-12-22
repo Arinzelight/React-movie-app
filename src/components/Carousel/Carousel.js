@@ -5,6 +5,7 @@ import Link from "next/link";
 import AliceCarousel from "react-alice-carousel";
 import { img_300, noPicture } from "../../config/config";
 import { tmdbGet } from "../../lib/tmdbClient";
+import { personPath } from "../../lib/slug";
 import "./Carousel.css";
 
 const handleDragStart = (e) => e.preventDefault();
@@ -43,7 +44,7 @@ const Gallery = ({ id, media_type, cast: providedCast }) => {
   const items = credits.slice(0, 20).map((c) => (
     <Link
       key={c.cast_id || c.credit_id || c.id}
-      href={`/person/${c.id}`}
+      href={personPath(c.id, c.name)}
       className="carouselItem carouselItem--clickable"
       onDragStart={handleDragStart}
     >

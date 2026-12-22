@@ -2,14 +2,20 @@ import "server-only";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { img_500, img_780 } from "@/config/config";
-import { isNumericId, truncate } from "@/lib/seo";
+import { truncate } from "@/lib/seo";
+import { parseIdParam, titlePath } from "@/lib/slug";
 import { tmdb } from "@/lib/tmdb";
 
 const APPEND = "videos,credits,recommendations,watch/providers,reviews";
 
-/** One TMDB call per title, shared by generateMetadata and the page. */
-export const getTitle = cache(async (mediaType, id) => {
-  if (!isNumericId(id)) return null;
+/**
+ * One TMDB call per title, shared by generateMetadata and the page.
+ * `param` is the URL segment, e.g. "125988-silo"; only the id is used
+ * (src/proxy.js has already redirected other spellings to the canonical one).
+ */
+export const getTitle = cache(async (mediaType, param) => {
+  const id = parseIdParam(param);
+  if (!id) return null;
   return tmdb(`/${mediaType}/${id}`, { append_to_response: APPEND });
 });
 
@@ -24,20 +30,23 @@ export async function titleMetadata(mediaType, id) {
   if (!content) return { title: "Not found" };
 
   const name = content.title || content.name;
-  const year = (content.release_date || content.first_air_date || "").slice(0, 4);
+  const year = (content.release_date || content.first_air_date || "").slice(
+    0,
+    4,
+  );
   const fullTitle = year ? `${name} (${year})` : name;
   const kind = mediaType === "tv" ? "TV Series" : "Movie";
   const description = truncate(
     content.overview
       ? `${content.overview} Cast, trailer, ratings and where to watch.`
-      : `${fullTitle} – ${kind}: cast, trailer, ratings and where to watch.`
+      : `${fullTitle} – ${kind}: cast, trailer, ratings and where to watch.`,
   );
   const image = content.backdrop_path
     ? `${img_780}${content.backdrop_path}`
     : content.poster_path
-    ? `${img_500}${content.poster_path}`
-    : undefined;
-  const path = `/${mediaType}/${content.id}`;
+      ? `${img_500}${content.poster_path}`
+      : undefined;
+  const path = titlePath(mediaType, content.id, name);
 
   return {
     title: `${fullTitle} – ${kind}`,
@@ -70,7 +79,10 @@ export function titleJsonLd(mediaType, content) {
     name: p.name,
   }));
   const people = isTv
-    ? (content.created_by || []).map((p) => ({ "@type": "Person", name: p.name }))
+    ? (content.created_by || []).map((p) => ({
+        "@type": "Person",
+        name: p.name,
+      }))
     : (content.credits?.crew || [])
         .filter((c) => c.job === "Director")
         .map((p) => ({ "@type": "Person", name: p.name }));

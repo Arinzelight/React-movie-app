@@ -2,14 +2,16 @@ import { cache } from "react";
 import Breadcrumbs from "@/components/Breadcrumbs/Breadcrumbs";
 import { notFound } from "next/navigation";
 import { img_500 } from "@/config/config";
-import { isNumericId, JsonLd, truncate } from "@/lib/seo";
+import { JsonLd, truncate } from "@/lib/seo";
+import { parseIdParam, personPath } from "@/lib/slug";
 import { tmdb } from "@/lib/tmdb";
 import Person from "@/views/Person/Person";
 
 export const revalidate = 86400;
 
-const getPerson = cache(async (id) => {
-  if (!isNumericId(id)) return null;
+const getPerson = cache(async (param) => {
+  const id = parseIdParam(param);
+  if (!id) return null;
   return tmdb(`/person/${id}`, { append_to_response: "combined_credits" });
 });
 
@@ -37,18 +39,20 @@ export async function generateMetadata({ params }) {
     person.biography ||
       `${person.name}${
         titles.length ? `, known for ${titles.join(", ")}` : ""
-      }. Biography, filmography and photos.`
+      }. Biography, filmography and photos.`,
   );
-  const image = person.profile_path ? `${img_500}${person.profile_path}` : undefined;
+  const image = person.profile_path
+    ? `${img_500}${person.profile_path}`
+    : undefined;
   return {
     title: `${person.name} – Movies & TV Shows`,
     description,
-    alternates: { canonical: `/person/${person.id}` },
+    alternates: { canonical: personPath(person.id, person.name) },
     openGraph: {
       type: "profile",
       title: person.name,
       description,
-      url: `/person/${person.id}`,
+      url: personPath(person.id, person.name),
       images: image ? [{ url: image, alt: person.name }] : undefined,
     },
   };
@@ -67,8 +71,12 @@ export default async function Page({ params }) {
           "@context": "https://schema.org",
           "@type": "Person",
           name: person.name,
-          description: person.biography ? truncate(person.biography, 300) : undefined,
-          image: person.profile_path ? `${img_500}${person.profile_path}` : undefined,
+          description: person.biography
+            ? truncate(person.biography, 300)
+            : undefined,
+          image: person.profile_path
+            ? `${img_500}${person.profile_path}`
+            : undefined,
           birthDate: person.birthday || undefined,
           birthPlace: person.place_of_birth || undefined,
           jobTitle: person.known_for_department || undefined,

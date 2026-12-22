@@ -19,6 +19,7 @@ import BasicPagination from "../../components/Pagination/BasicPagination";
 import SingleContent from "../../components/SingleContent/SingleContent";
 import useGenre from "../../hooks/useGenre";
 import { tmdbGet } from "../../lib/tmdbClient";
+import { titlePath } from "../../lib/slug";
 import { discoverParams } from "./discoverParams";
 
 const LABELS = {
@@ -93,7 +94,7 @@ const Discover = ({ type, allGenres, initialGenreIds = [], initialData }) => {
   const handleSurpriseMe = () => {
     if (!content.length) return;
     const pick = content[Math.floor(Math.random() * content.length)];
-    router.push(`/${type}/${pick.id}`);
+    router.push(titlePath(type, pick.id, pick.title || pick.name));
   };
 
   return (
