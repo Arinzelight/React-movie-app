@@ -15,3 +15,16 @@ export const unavailableLandscape =
 // For Carousel
 export const noPicture =
   "https://upload.wikimedia.org/wikipedia/en/6/60/No_Picture.jpg";
+// Site-wide settings used for SEO metadata, legal pages and the footer.
+export const SITE = {
+  name: "TV Show Room",
+  description:
+    "Discover trending movies and TV series, see where to stream them in your country, and watch free public-domain classics legally.",
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(
+    /\/$/,
+    ""
+  ),
+  // TODO: replace with a real inbox before applying for AdSense.
+  contactEmail: "contact@example.com",
+  adsenseClient: process.env.NEXT_PUBLIC_ADSENSE_CLIENT || "",
+};

@@ -1,0 +1,79 @@
+import { cache } from "react";
+import { notFound } from "next/navigation";
+import { img_500 } from "@/config/config";
+import { isNumericId, JsonLd, truncate } from "@/lib/seo";
+import { tmdb } from "@/lib/tmdb";
+import Person from "@/views/Person/Person";
+
+export const revalidate = 86400;
+
+const getPerson = cache(async (id) => {
+  if (!isNumericId(id)) return null;
+  return tmdb(`/person/${id}`, { append_to_response: "combined_credits" });
+});
+
+/** Unique movie/TV credits, most popular first. */
+const knownFor = (person) => {
+  const unique = new Map();
+  (person.combined_credits?.cast || []).forEach((item) => {
+    if (item.media_type !== "movie" && item.media_type !== "tv") return;
+    const key = `${item.media_type}-${item.id}`;
+    if (!unique.has(key)) unique.set(key, item);
+  });
+  return [...unique.values()]
+    .sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
+    .slice(0, 24);
+};
+
+export async function generateMetadata({ params }) {
+  const { id } = await params;
+  const person = await getPerson(id).catch(() => null);
+  if (!person) return { title: "Not found" };
+  const titles = knownFor(person)
+    .slice(0, 3)
+    .map((c) => c.title || c.name);
+  const description = truncate(
+    person.biography ||
+      `${person.name}${
+        titles.length ? `, known for ${titles.join(", ")}` : ""
+      }. Biography, filmography and photos.`
+  );
+  const image = person.profile_path ? `${img_500}${person.profile_path}` : undefined;
+  return {
+    title: `${person.name} – Movies & TV Shows`,
+    description,
+    alternates: { canonical: `/person/${person.id}` },
+    openGraph: {
+      type: "profile",
+      title: person.name,
+      description,
+      url: `/person/${person.id}`,
+      images: image ? [{ url: image, alt: person.name }] : undefined,
+    },
+  };
+}
+
+export default async function Page({ params }) {
+  const { id } = await params;
+  const person = await getPerson(id);
+  if (!person) notFound();
+  const credits = knownFor(person);
+
+  return (
+    <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Person",
+          name: person.name,
+          description: person.biography ? truncate(person.biography, 300) : undefined,
+          image: person.profile_path ? `${img_500}${person.profile_path}` : undefined,
+          birthDate: person.birthday || undefined,
+          birthPlace: person.place_of_birth || undefined,
+          jobTitle: person.known_for_department || undefined,
+        }}
+      />
+      <Person key={person.id} person={person} credits={credits} />
+    </>
+  );
+}

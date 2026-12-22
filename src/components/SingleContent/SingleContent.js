@@ -1,5 +1,7 @@
+"use client";
+
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import Link from "next/link";
 import BookmarkIcon from "@mui/icons-material/Bookmark";
 import BookmarkBorderIcon from "@mui/icons-material/BookmarkBorder";
 import StarIcon from "@mui/icons-material/Star";
@@ -17,7 +19,6 @@ const SingleContent = ({
   media_type,
   vote_average,
 }) => {
-  const navigate = useNavigate();
   const { isInWatchlist, toggleWatchlist } = useWatchlist();
   const saved = isInWatchlist(id, media_type);
 
@@ -33,11 +34,8 @@ const SingleContent = ({
       ? "ratingPill--mid"
       : "ratingPill--low";
 
-  const handleOpenDetails = () => {
-    navigate(`/${media_type}/${id}`);
-  };
-
   const handleWatchlistClick = (e) => {
+    e.preventDefault();
     e.stopPropagation();
     toggleWatchlist({
       id,
@@ -50,26 +48,9 @@ const SingleContent = ({
   };
 
   return (
-    <div
-      className="media"
-      role="button"
-      tabIndex={0}
-      onClick={handleOpenDetails}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          handleOpenDetails();
-        }
-      }}
-    >
-      <div className="posterWrapper">
-        <span className={`ratingPill ${ratingClass}`}>
-          <StarIcon sx={{ fontSize: 13 }} />
-          {rating}
-        </span>
-
-        <Tooltip title={saved ? "Remove from Watchlist" : "Add to Watchlist"}>
-          <IconButton
+    <div className="media">
+      <Tooltip title={saved ? "Remove from Watchlist" : "Add to Watchlist"}>
+        <IconButton
             size="small"
             className={`watchlistBtn ${saved ? "watchlistBtn--saved" : ""}`}
             onClick={handleWatchlistClick}
@@ -81,25 +62,34 @@ const SingleContent = ({
               <BookmarkBorderIcon sx={{ fontSize: 18 }} />
             )}
           </IconButton>
-        </Tooltip>
+      </Tooltip>
 
-        <img
-          className="poster"
-          src={poster ? `${img_300}${poster}` : unavailable}
-          alt={title}
-          loading="lazy"
-        />
-      </div>
+      <Link href={`/${media_type}/${id}`} className="media__link">
+        <div className="posterWrapper">
+          <span className={`ratingPill ${ratingClass}`}>
+            <StarIcon sx={{ fontSize: 13 }} />
+            {rating}
+          </span>
 
-      <b className="title" title={title}>
-        {title}
-      </b>
-      <span className="subTitle">
-        <span className="mediaTypeTag">
-          {media_type === "tv" ? "TV Series" : "Movie"}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            className="poster"
+            src={poster ? `${img_300}${poster}` : unavailable}
+            alt={title}
+            loading="lazy"
+          />
+        </div>
+
+        <b className="title" title={title}>
+          {title}
+        </b>
+        <span className="subTitle">
+          <span className="mediaTypeTag">
+            {media_type === "tv" ? "TV Series" : "Movie"}
+          </span>
+          <span>{date ? date.substring(0, 4) : "—"}</span>
         </span>
-        <span>{date ? date.substring(0, 4) : "—"}</span>
-      </span>
+      </Link>
     </div>
   );
 };

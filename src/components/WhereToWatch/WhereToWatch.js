@@ -1,3 +1,5 @@
+"use client";
+
 import React, { forwardRef, useEffect, useMemo, useState } from "react";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import PublicIcon from "@mui/icons-material/Public";
@@ -9,6 +11,7 @@ import {
   ThemeProvider,
 } from "@mui/material";
 import { img_300 } from "../../config/config";
+import "../../views/Details/Details.css";
 import "./WhereToWatch.css";
 
 const REGION_STORAGE_KEY = "preferredWatchRegion";
@@ -51,12 +54,10 @@ const browserRegion = () => {
   return null;
 };
 
-const pickInitialRegion = (available) => {
-  const candidates = [
-    localStorage.getItem(REGION_STORAGE_KEY),
-    browserRegion(),
-    ...FALLBACK_REGIONS,
-  ];
+const pickRegion = (available, { useBrowser = true } = {}) => {
+  const candidates = useBrowser
+    ? [localStorage.getItem(REGION_STORAGE_KEY), browserRegion(), ...FALLBACK_REGIONS]
+    : FALLBACK_REGIONS;
   return candidates.find((c) => c && available.includes(c)) || available[0];
 };
 
@@ -69,12 +70,15 @@ const WhereToWatch = forwardRef(({ results, title }, ref) => {
     [results]
   );
 
-  const [region, setRegion] = useState(() => pickInitialRegion(regions));
+  // The server can't see the visitor's preferences, so render a fixed default
+  // first and switch to the saved/browser region after hydration.
+  const [region, setRegion] = useState(() =>
+    pickRegion(regions, { useBrowser: false })
+  );
 
-  // Re-pick when navigating to a different title with other regions.
   useEffect(() => {
-    if (!regions.includes(region)) setRegion(pickInitialRegion(regions));
-  }, [regions, region]);
+    setRegion(pickRegion(regions));
+  }, [regions]);
 
   if (regions.length === 0) return null;
 

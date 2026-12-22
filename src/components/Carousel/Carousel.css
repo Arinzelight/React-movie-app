@@ -40,3 +40,27 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Server-rendered placeholder shown until the carousel mounts. Mirrors the
+   carousel's responsive item counts (3 / 5 / 7). */
+.carouselStatic {
+  display: flex;
+  overflow: hidden;
+}
+
+.carouselStatic > .carouselItem {
+  flex: 0 0 calc(100% / 3);
+  box-sizing: border-box;
+}
+
+@media (min-width: 512px) {
+  .carouselStatic > .carouselItem {
+    flex-basis: 20%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .carouselStatic > .carouselItem {
+    flex-basis: calc(100% / 7);
+  }
+}

@@ -1,16 +1,20 @@
+"use client";
+
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import axios from "axios";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import CloseIcon from "@mui/icons-material/Close";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import StarIcon from "@mui/icons-material/Star";
 import { Button, Chip, Dialog, DialogContent, IconButton } from "@mui/material";
 import { img_original } from "../../config/config";
+import { tmdbGet } from "../../lib/tmdbClient";
+import "../../views/Details/Details.css";
 import "./HeroSpotlight.css";
 
 const HeroSpotlight = ({ items = [] }) => {
-  const navigate = useNavigate();
+  const router = useRouter();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [trailerKey, setTrailerKey] = useState(null);
@@ -42,9 +46,7 @@ const HeroSpotlight = ({ items = [] }) => {
 
   const handleWatchTrailer = async () => {
     try {
-      const { data } = await axios.get(
-        `https://api.themoviedb.org/3/${mediaType}/${active.id}/videos?api_key=${process.env.REACT_APP_API_KEY}&language=en-US`
-      );
+      const data = await tmdbGet(`/${mediaType}/${active.id}/videos`);
       const yt = (data.results || []).filter((v) => v.site === "YouTube");
       const key =
         yt.find((v) => v.type === "Trailer" && v.official)?.key ||
@@ -55,10 +57,10 @@ const HeroSpotlight = ({ items = [] }) => {
         setTrailerKey(key);
         setTrailerOpen(true);
       } else {
-        navigate(`/${mediaType}/${active.id}`);
+        router.push(`/${mediaType}/${active.id}`);
       }
     } catch {
-      navigate(`/${mediaType}/${active.id}`);
+      router.push(`/${mediaType}/${active.id}`);
     }
   };
 
@@ -95,7 +97,9 @@ const HeroSpotlight = ({ items = [] }) => {
           {year && <span className="heroSpotlight__year">{year}</span>}
         </div>
 
-        <h2 className="heroSpotlight__title">{title}</h2>
+        <h2 className="heroSpotlight__title">
+          <Link href={`/${mediaType}/${active.id}`}>{title}</Link>
+        </h2>
         <p className="heroSpotlight__overview">{active.overview}</p>
 
         <div className="heroSpotlight__actions">
@@ -110,7 +114,8 @@ const HeroSpotlight = ({ items = [] }) => {
           <Button
             variant="outlined"
             startIcon={<InfoOutlinedIcon />}
-            onClick={() => navigate(`/${mediaType}/${active.id}`)}
+            component={Link}
+            href={`/${mediaType}/${active.id}`}
             sx={{
               color: "#fff",
               borderColor: "rgba(255,255,255,0.4)",

@@ -1,7 +1,5 @@
-import axios from "axios";
-
-// Internet Archive (archive.org) public APIs. Both send
-// Access-Control-Allow-Origin: *, so they can be called from the browser.
+// Internet Archive (archive.org) public APIs. Used from server components
+// (cached by Next.js) and from the browser (both endpoints allow CORS).
 const SEARCH_URL = "https://archive.org/advancedsearch.php";
 const METADATA_URL = "https://archive.org/metadata";
 
@@ -57,12 +55,22 @@ const CONTENT_FILTER = [
   `NOT subject:(${BLOCKED_SUBJECTS.join(" OR ")})`,
 ].join(" AND ");
 
+// Archive identifiers removed after a copyright / DMCA report. Add the id
+// (the part after /free/ in the URL) and redeploy.
+const TAKEDOWN_IDS = new Set([]);
+
 export const isOpenLicense = (url = "") =>
   /creativecommons\.org|publicdomain/i.test(url);
 
 const escapeQuery = (text) => text.replace(/([+\-!(){}[\]^"~*?:\\/]|&&|\|\|)/g, "\\$1");
 
 export const PAGE_SIZE = 24;
+
+async function getJson(url, { signal, revalidate = 3600 } = {}) {
+  const res = await fetch(url, { signal, next: { revalidate } });
+  if (!res.ok) throw new Error(`Internet Archive ${res.status}`);
+  return res.json();
+}
 
 export async function searchFreeFilms({
   query = "",
@@ -93,10 +101,13 @@ export async function searchFreeFilms({
   );
   params.append("sort[]", sort);
 
-  const { data } = await axios.get(`${SEARCH_URL}?${params}`, { signal });
+  const data = await getJson(`${SEARCH_URL}?${params}`, { signal });
+  if (data?.error) throw new Error(data.error);
   const total = data?.response?.numFound || 0;
   return {
-    items: data?.response?.docs || [],
+    items: (data?.response?.docs || []).filter(
+      (doc) => !TAKEDOWN_IDS.has(doc.identifier)
+    ),
     total,
     totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
   };
@@ -130,17 +141,39 @@ export const formatBytes = (bytes) => {
 
 const first = (value) => (Array.isArray(value) ? value[0] : value);
 
-const stripHtml = (html = "") => {
-  const doc = new DOMParser().parseFromString(html, "text/html");
-  return (doc.body.textContent || "").replace(/\n{3,}/g, "\n\n").trim();
-};
+const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 
+// Plain-text version of the uploader's HTML description. Works on the server
+// (no DOM); the result is rendered as text, so React escapes it.
+const stripHtml = (html = "") =>
+  String(html)
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(p|div|li|h\d)>/gi, "\n\n")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (match, code) => {
+      if (code[0] === "#") {
+        const n = code[1].toLowerCase() === "x"
+          ? parseInt(code.slice(2), 16)
+          : parseInt(code.slice(1), 10);
+        return Number.isFinite(n) && n > 0 && n < 0x110000 ? String.fromCodePoint(n) : "";
+      }
+      return ENTITIES[code.toLowerCase()] ?? match;
+    })
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+
+/** Archive identifiers: letters, digits, dot, dash, underscore. */
+export const isArchiveId = (id) => /^[A-Za-z0-9._-]{1,100}$/.test(String(id));
+
+/** Returns null when the item doesn't exist or isn't a video. */
 export async function getFreeFilm(identifier, { signal } = {}) {
-  const { data } = await axios.get(
-    `${METADATA_URL}/${encodeURIComponent(identifier)}`,
-    { signal }
-  );
-  if (!data?.metadata) throw new Error("Not found");
+  if (!isArchiveId(identifier) || TAKEDOWN_IDS.has(identifier)) return null;
+  const data = await getJson(`${METADATA_URL}/${encodeURIComponent(identifier)}`, {
+    signal,
+    revalidate: 86400,
+  });
+  if (!data?.metadata || first(data.metadata.mediatype) !== "movies") return null;
 
   const meta = data.metadata;
   const downloads = (data.files || [])

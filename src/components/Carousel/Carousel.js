@@ -1,16 +1,20 @@
-import axios from "axios";
+"use client";
+
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import Link from "next/link";
 import AliceCarousel from "react-alice-carousel";
-import "react-alice-carousel/lib/alice-carousel.css";
 import { img_300, noPicture } from "../../config/config";
+import { tmdbGet } from "../../lib/tmdbClient";
 import "./Carousel.css";
 
 const handleDragStart = (e) => e.preventDefault();
 
 const Gallery = ({ id, media_type, cast: providedCast }) => {
-  const navigate = useNavigate();
   const [credits, setCredits] = useState(providedCast || []);
+  // AliceCarousel measures the window, so its markup differs between server
+  // and browser. Render a plain row of links first, then the carousel.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     if (Array.isArray(providedCast)) {
@@ -20,9 +24,7 @@ const Gallery = ({ id, media_type, cast: providedCast }) => {
 
     const fetchCredits = async () => {
       try {
-        const { data } = await axios.get(
-          `https://api.themoviedb.org/3/${media_type}/${id}/credits?api_key=${process.env.REACT_APP_API_KEY}&language=en-US`
-        );
+        const data = await tmdbGet(`/${media_type}/${id}/credits`);
         setCredits(data.cast || []);
       } catch (error) {
         console.error(error);
@@ -39,19 +41,13 @@ const Gallery = ({ id, media_type, cast: providedCast }) => {
   }
 
   const items = credits.slice(0, 20).map((c) => (
-    <div
+    <Link
       key={c.cast_id || c.credit_id || c.id}
+      href={`/person/${c.id}`}
       className="carouselItem carouselItem--clickable"
-      onClick={() => navigate(`/person/${c.id}`)}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          navigate(`/person/${c.id}`);
-        }
-      }}
+      onDragStart={handleDragStart}
     >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={c.profile_path ? `${img_300}/${c.profile_path}` : noPicture}
         alt={c?.name}
@@ -63,7 +59,7 @@ const Gallery = ({ id, media_type, cast: providedCast }) => {
       {c?.character && (
         <span className="carouselItem__role">{c.character}</span>
       )}
-    </div>
+    </Link>
   ));
 
   const responsive = {
@@ -71,6 +67,10 @@ const Gallery = ({ id, media_type, cast: providedCast }) => {
     512: { items: 5 },
     1024: { items: 7 },
   };
+
+  if (!mounted) {
+    return <div className="carouselStatic">{items}</div>;
+  }
 
   return (
     <AliceCarousel

@@ -13,10 +13,12 @@ const readWatchlist = () => {
 };
 
 export default function useWatchlist() {
-  const [watchlist, setWatchlist] = useState(readWatchlist);
+  // Start empty so server and first client render match; load after mount.
+  const [watchlist, setWatchlist] = useState([]);
 
   useEffect(() => {
     const handleSync = () => setWatchlist(readWatchlist());
+    handleSync();
     window.addEventListener(SYNC_EVENT, handleSync);
     window.addEventListener("storage", handleSync);
     return () => {

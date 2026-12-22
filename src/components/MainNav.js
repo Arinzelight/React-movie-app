@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import BottomNavigation from "@mui/material/BottomNavigation";
 import BottomNavigationAction from "@mui/material/BottomNavigationAction";
@@ -9,7 +11,7 @@ import SearchIcon from "@mui/icons-material/Search";
 import TvIcon from "@mui/icons-material/Tv";
 import WhatshotIcon from "@mui/icons-material/Whatshot";
 import { styled } from "@mui/material/styles";
-import { useLocation, useNavigate } from "react-router-dom";
+import { usePathname, useRouter } from "next/navigation";
 import useWatchlist from "../hooks/useWatchlist";
 
 const StyledBottomNavigation = styled(BottomNavigation)({
@@ -40,20 +42,20 @@ const StyledBottomNavigation = styled(BottomNavigation)({
 const ROUTES = ["/", "/movies", "/series", "/free", "/search", "/watchlist"];
 
 export default function SimpleBottomNavigation() {
-  const navigate = useNavigate();
-  const location = useLocation();
+  const router = useRouter();
+  const pathname = usePathname();
   const { watchlist } = useWatchlist();
 
-  const currentIndex = location.pathname.startsWith("/free/")
+  const currentIndex = pathname.startsWith("/free/")
     ? ROUTES.indexOf("/free")
-    : ROUTES.indexOf(location.pathname);
+    : ROUTES.indexOf(pathname);
 
   return (
     <StyledBottomNavigation
       value={currentIndex === -1 ? false : currentIndex}
       onChange={(_event, newValue) => {
         if (ROUTES[newValue]) {
-          navigate(ROUTES[newValue]);
+          router.push(ROUTES[newValue]);
         }
       }}
       showLabels

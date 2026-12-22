@@ -1,8 +1,8 @@
-# Movie App with React.js and Material-UI
+# TV Show Room: Movie App with Next.js and Material-UI
 
 ## Overview
 
-This is a Movie App built with React.js and Material-UI, fetching movie and series data from The Movie Database (TMDb) API. The app allows users to browse and explore a wide range of movies and TV shows, providing details such as titles, descriptions, release dates, rating, and more.
+This is a Movie App built with Next.js (App Router), React and Material-UI, fetching movie and series data from The Movie Database (TMDb) API. The app allows users to browse and explore a wide range of movies and TV shows, providing details such as titles, descriptions, release dates, rating, and more.
 
 ![Movie App Screenshot](./public/images/trending.png)
 
@@ -13,18 +13,42 @@ This is a Movie App built with React.js and Material-UI, fetching movie and seri
 - **Browse Movies and TV Shows:** Explore a vast collection of movies and TV series.
 - **Search Functionality:** Easily search for specific movies or TV shows.
 - **Detailed Information:** View detailed information about each movie or TV show, including synopsis, release date, and rating.
+- **Where to Watch:** Per-country streaming, rental and purchase options (data by JustWatch via TMDB).
+- **Free & Legal Movies:** Stream and download public-domain and Creative Commons films from the Internet Archive.
+- **SEO-ready:** Server-rendered pages, per-title metadata, JSON-LD, sitemap.xml and robots.txt.
 - **Responsive Design:** The app is designed to be responsive, providing a seamless experience across different devices.
 
 ## Technologies Used
 
-- **React.js:** A JavaScript library for building user interfaces.
+- **Next.js / React:** Server rendering and routing (App Router).
 - **Material-UI:** A React UI framework that implements Google's Material Design.
 - **The Movie Database (TMDb) API:** Used to fetch movie and series data.
 
 ## Setup Instructions
 
-1. **Clone the Repository:**
+1. **Clone and install** (Node.js 20.9 or newer):
    ```bash
    git clone https://github.com/yourusername/movie-app.git
    cd movie-app
+   npm install
    ```
+2. **Configure environment variables**: copy `.env.example` to `.env.local` and fill in:
+   - `TMDB_API_KEY`: your TMDB v3 API key. It is only used on the server; the browser talks to `/api/tmdb`.
+   - `NEXT_PUBLIC_SITE_URL`: the public URL of the site (canonical URLs, sitemap, social cards).
+   - `NEXT_PUBLIC_ADSENSE_CLIENT` (optional): your AdSense publisher id (`ca-pub-…`). Enables the AdSense script and `/ads.txt`.
+3. **Run**:
+   ```bash
+   npm run dev     # development, http://localhost:3000
+   npm run build   # production build
+   npm start       # serve the production build
+   ```
+
+## Project Structure
+
+- `src/app/`: routes (pages, metadata, sitemap, robots, `/api/tmdb` proxy, legal pages)
+- `src/views/`: page-level client components
+- `src/components/`: shared UI components
+- `src/lib/`: TMDB helpers (server and client) and SEO utilities
+- `src/services/archive.js`: Internet Archive search, license and content filters
+
+Contact email and site name live in `src/config/config.js` (`SITE`).
