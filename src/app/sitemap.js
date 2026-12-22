@@ -1,4 +1,5 @@
 import { SITE } from "@/config/config";
+import { getAllPosts } from "@/lib/blog";
 import { tmdbSafe } from "@/lib/tmdb";
 import { searchFreeFilms } from "@/services/archive";
 
@@ -10,6 +11,7 @@ const STATIC_PAGES = [
   { path: "/movies", priority: 0.9, changeFrequency: "daily" },
   { path: "/series", priority: 0.9, changeFrequency: "daily" },
   { path: "/free", priority: 0.9, changeFrequency: "weekly" },
+  { path: "/blog", priority: 0.8, changeFrequency: "weekly" },
   { path: "/about", priority: 0.3, changeFrequency: "yearly" },
   { path: "/contact", priority: 0.3, changeFrequency: "yearly" },
   { path: "/privacy-policy", priority: 0.2, changeFrequency: "yearly" },
@@ -53,7 +55,11 @@ async function freeFilmUrls() {
 
 export default async function sitemap() {
   const now = new Date();
-  const [titles, films] = await Promise.all([titleUrls(), freeFilmUrls()]);
+  const [titles, films, posts] = await Promise.all([
+    titleUrls(),
+    freeFilmUrls(),
+    getAllPosts(),
+  ]);
 
   return [
     ...STATIC_PAGES.map(({ path, priority, changeFrequency }) => ({
@@ -61,6 +67,12 @@ export default async function sitemap() {
       lastModified: now,
       changeFrequency,
       priority,
+    })),
+    ...posts.map((post) => ({
+      url: `${SITE.url}/blog/${post.slug}`,
+      lastModified: new Date(post.updated || post.date),
+      changeFrequency: "monthly",
+      priority: 0.8,
     })),
     ...titles.map((path) => ({
       url: `${SITE.url}${path}`,

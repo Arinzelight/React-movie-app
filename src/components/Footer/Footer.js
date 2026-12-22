@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SITE } from "@/config/config";
 
 const LINKS = [
+  { href: "/blog", label: "Blog" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
   { href: "/privacy-policy", label: "Privacy Policy" },

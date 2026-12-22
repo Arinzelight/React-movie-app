@@ -45,10 +45,22 @@ This is a Movie App built with Next.js (App Router), React and Material-UI, fetc
 
 ## Project Structure
 
-- `src/app/`: routes (pages, metadata, sitemap, robots, `/api/tmdb` proxy, legal pages)
+- `src/app/`: routes (pages, blog, metadata, sitemap, robots, `/api/tmdb` proxy, legal pages)
+- `content/blog/`: blog posts (Markdown)
 - `src/views/`: page-level client components
 - `src/components/`: shared UI components
 - `src/lib/`: TMDB helpers (server and client) and SEO utilities
 - `src/services/archive.js`: Internet Archive search, license and content filters
 
 Contact email and site name live in `src/config/config.js` (`SITE`).
+
+## Writing Blog Posts
+
+Posts are Markdown files in `content/blog/`; the file name is the URL slug
+(`content/blog/best-heist-movies.md` → `/blog/best-heist-movies`). Start from
+`content/blog/how-to-write-a-post.md`, a draft template that documents every
+front-matter field. Posts with `draft: true` only appear in `npm run dev`.
+
+List the movies/shows a post covers in `titles` (e.g. `movie/550`, `tv/1396`)
+to show poster cards under the article and a "From the blog" link on those
+title pages.

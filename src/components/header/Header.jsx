@@ -16,6 +16,7 @@ const NAV_LINKS = [
   { label: "Movies", path: "/movies" },
   { label: "TV Series", path: "/series" },
   { label: "Free Movies", path: "/free" },
+  { label: "Blog", path: "/blog" },
 ];
 
 const Header = () => {

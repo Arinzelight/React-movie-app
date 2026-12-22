@@ -1,3 +1,4 @@
+import RelatedPosts from "@/components/RelatedPosts/RelatedPosts";
 import Details from "@/views/Details/Details";
 import { JsonLd } from "@/lib/seo";
 import { loadTitleOr404, titleJsonLd, titleMetadata } from "@/lib/titlePage";
@@ -16,6 +17,7 @@ export default async function Page({ params }) {
     <>
       <JsonLd data={titleJsonLd("movie", content)} />
       <Details key={content.id} mediaType="movie" content={content} />
+      <RelatedPosts mediaType="movie" id={content.id} />
     </>
   );
 }
