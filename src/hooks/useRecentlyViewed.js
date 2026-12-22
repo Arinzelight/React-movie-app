@@ -14,10 +14,12 @@ const readHistory = () => {
 };
 
 export default function useRecentlyViewed() {
-  const [history, setHistory] = useState(readHistory);
+  // Start empty so server and first client render match; load after mount.
+  const [history, setHistory] = useState([]);
 
   useEffect(() => {
     const handleSync = () => setHistory(readHistory());
+    handleSync();
     window.addEventListener(SYNC_EVENT, handleSync);
     return () => window.removeEventListener(SYNC_EVENT, handleSync);
   }, []);

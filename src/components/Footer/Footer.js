@@ -1,0 +1,29 @@
+import Link from "next/link";
+import { SITE } from "@/config/config";
+
+const LINKS = [
+  { href: "/blog", label: "Blog" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+  { href: "/privacy-policy", label: "Privacy Policy" },
+  { href: "/terms", label: "Terms of Use" },
+  { href: "/dmca", label: "DMCA / Copyright" },
+];
+
+export default function Footer() {
+  return (
+    <footer className="siteFooter">
+      <nav className="siteFooter__links" aria-label="Site information">
+        {LINKS.map((link) => (
+          <Link key={link.href} href={link.href}>
+            {link.label}
+          </Link>
+        ))}
+      </nav>
+      <p style={{ margin: 0 }}>
+        © {new Date().getFullYear()} {SITE.name}. We don&apos;t host or link to
+        pirated content.
+      </p>
+    </footer>
+  );
+}

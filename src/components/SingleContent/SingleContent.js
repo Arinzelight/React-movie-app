@@ -1,12 +1,13 @@
+"use client";
+
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import Link from "next/link";
 import BookmarkIcon from "@mui/icons-material/Bookmark";
 import BookmarkBorderIcon from "@mui/icons-material/BookmarkBorder";
 import StarIcon from "@mui/icons-material/Star";
-import IconButton from "@mui/material/IconButton";
-import Tooltip from "@mui/material/Tooltip";
 import { img_300, unavailable } from "../../config/config";
 import useWatchlist from "../../hooks/useWatchlist";
+import { titlePath } from "../../lib/slug";
 import "./SingleContent.css";
 
 const SingleContent = ({
@@ -17,7 +18,6 @@ const SingleContent = ({
   media_type,
   vote_average,
 }) => {
-  const navigate = useNavigate();
   const { isInWatchlist, toggleWatchlist } = useWatchlist();
   const saved = isInWatchlist(id, media_type);
 
@@ -30,14 +30,11 @@ const SingleContent = ({
     vote_average >= 7.5
       ? "ratingPill--high"
       : vote_average >= 6
-      ? "ratingPill--mid"
-      : "ratingPill--low";
-
-  const handleOpenDetails = () => {
-    navigate(`/${media_type}/${id}`);
-  };
+        ? "ratingPill--mid"
+        : "ratingPill--low";
 
   const handleWatchlistClick = (e) => {
+    e.preventDefault();
     e.stopPropagation();
     toggleWatchlist({
       id,
@@ -50,56 +47,54 @@ const SingleContent = ({
   };
 
   return (
-    <div
-      className="media"
-      role="button"
-      tabIndex={0}
-      onClick={handleOpenDetails}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          handleOpenDetails();
+    <div className="media">
+      {/* Plain button + native tooltip: these cards render 20+ times per page,
+          so they stay light (no MUI Tooltip/IconButton). */}
+      <button
+        type="button"
+        className={`watchlistBtn ${saved ? "watchlistBtn--saved" : ""}`}
+        onClick={handleWatchlistClick}
+        aria-label={
+          saved ? `Remove ${title} from Watchlist` : `Add ${title} to Watchlist`
         }
-      }}
-    >
-      <div className="posterWrapper">
-        <span className={`ratingPill ${ratingClass}`}>
-          <StarIcon sx={{ fontSize: 13 }} />
-          {rating}
+        aria-pressed={saved}
+        title={saved ? "Remove from Watchlist" : "Add to Watchlist"}
+      >
+        {saved ? (
+          <BookmarkIcon sx={{ fontSize: 18 }} />
+        ) : (
+          <BookmarkBorderIcon sx={{ fontSize: 18 }} />
+        )}
+      </button>
+
+      <Link href={titlePath(media_type, id, title)} className="media__link">
+        <div className="posterWrapper">
+          <span className={`ratingPill ${ratingClass}`}>
+            <StarIcon sx={{ fontSize: 13 }} />
+            {rating}
+          </span>
+
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            className="poster"
+            src={poster ? `${img_300}${poster}` : unavailable}
+            width={300}
+            height={450}
+            alt={title}
+            loading="lazy"
+          />
+        </div>
+
+        <b className="title" title={title}>
+          {title}
+        </b>
+        <span className="subTitle">
+          <span className="mediaTypeTag">
+            {media_type === "tv" ? "TV Series" : "Movie"}
+          </span>
+          <span>{date ? date.substring(0, 4) : "—"}</span>
         </span>
-
-        <Tooltip title={saved ? "Remove from Watchlist" : "Add to Watchlist"}>
-          <IconButton
-            size="small"
-            className={`watchlistBtn ${saved ? "watchlistBtn--saved" : ""}`}
-            onClick={handleWatchlistClick}
-            aria-label={saved ? "Remove from Watchlist" : "Add to Watchlist"}
-          >
-            {saved ? (
-              <BookmarkIcon sx={{ fontSize: 18 }} />
-            ) : (
-              <BookmarkBorderIcon sx={{ fontSize: 18 }} />
-            )}
-          </IconButton>
-        </Tooltip>
-
-        <img
-          className="poster"
-          src={poster ? `${img_300}${poster}` : unavailable}
-          alt={title}
-          loading="lazy"
-        />
-      </div>
-
-      <b className="title" title={title}>
-        {title}
-      </b>
-      <span className="subTitle">
-        <span className="mediaTypeTag">
-          {media_type === "tv" ? "TV Series" : "Movie"}
-        </span>
-        <span>{date ? date.substring(0, 4) : "—"}</span>
-      </span>
+      </Link>
     </div>
   );
 };

@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import StarIcon from "@mui/icons-material/Star";
 import {
@@ -54,7 +56,9 @@ const FilterBar = ({
           {RATING_OPTIONS.map((opt) => (
             <Chip
               key={opt.value}
-              icon={opt.value > 0 ? <StarIcon sx={{ fontSize: 15 }} /> : undefined}
+              icon={
+                opt.value > 0 ? <StarIcon sx={{ fontSize: 15 }} /> : undefined
+              }
               label={opt.label}
               clickable
               size="small"
@@ -70,8 +74,9 @@ const FilterBar = ({
 
         <div className="filterBar__controls">
           <FormControl size="small" sx={{ minWidth: 165 }}>
-            <InputLabel>Sort By</InputLabel>
+            <InputLabel id="filter-sort-label">Sort By</InputLabel>
             <Select
+              labelId="filter-sort-label"
               value={sortBy}
               label="Sort By"
               onChange={(e) => {
@@ -87,8 +92,9 @@ const FilterBar = ({
           </FormControl>
 
           <FormControl size="small" sx={{ minWidth: 120 }}>
-            <InputLabel>Year</InputLabel>
+            <InputLabel id="filter-year-label">Year</InputLabel>
             <Select
+              labelId="filter-year-label"
               value={year}
               label="Year"
               onChange={(e) => {

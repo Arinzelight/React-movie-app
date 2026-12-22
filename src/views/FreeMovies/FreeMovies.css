@@ -1,0 +1,81 @@
+.freeMovies {
+  color: #f8fafc;
+  padding-bottom: 32px;
+}
+
+.freeMovies__intro {
+  max-width: 760px;
+  margin: 10px auto 20px;
+  text-align: center;
+  color: #cbd5e1;
+  line-height: 1.6;
+  font-size: 15px;
+}
+
+.freeMovies__intro a {
+  color: #93c5fd;
+}
+
+.freeMovies__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.freeMovies__search {
+  flex: 1 1 260px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.freeMovies__search:focus-within {
+  border-color: rgba(96, 165, 250, 0.6);
+}
+
+.freeMovies__search input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #f8fafc;
+  font-size: 14px;
+}
+
+.freeMovies__search button {
+  display: inline-flex;
+  background: none;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 2px;
+}
+
+.freeMovies__categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.freeMovies__count,
+.freeMovies__empty {
+  color: #94a3b8;
+  font-size: 13px;
+  margin: 0 0 12px;
+}
+
+.freeMovies__empty {
+  font-size: 15px;
+  text-align: center;
+  padding: 40px 0;
+}
+

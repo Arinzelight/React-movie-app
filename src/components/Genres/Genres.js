@@ -1,13 +1,12 @@
-import { useEffect } from "react";
-import axios from "axios";
-import Chip from '@mui/material/Chip';;
+"use client";
+
+import Chip from "@mui/material/Chip";
 
 const Genres = ({
   selectedGenres,
   setSelectedGenres,
   genres,
   setGenres,
-  type,
   setPage,
 }) => {
   const handleAdd = (genre) => {
@@ -24,22 +23,6 @@ const Genres = ({
     setPage(1);
   };
 
-  const fetchGenres = async () => {
-    const { data } = await axios.get(
-      `https://api.themoviedb.org/3/genre/${type}/list?api_key=${process.env.REACT_APP_API_KEY}&language=en-US`
-    );
-    setGenres(data.genres);
-  };
-
-  useEffect(() => {
-    fetchGenres();
-
-    return () => {
-      setGenres([]); // unmounting
-    };
-    // eslint-disable-next-line
-  }, []);
-
   return (
     <div style={{ padding: "8px 0" }}>
       {selectedGenres.map((genre) => (
@@ -55,7 +38,7 @@ const Genres = ({
       ))}
       {genres.map((genre) => (
         <Chip
-          style={{ margin: 2, background: '#777'}}
+          style={{ margin: 2, background: "#777" }}
           label={genre.name}
           key={genre.id}
           clickable

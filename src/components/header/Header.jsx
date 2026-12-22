@@ -1,5 +1,8 @@
+"use client";
+
 import React, { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import BookmarkIcon from "@mui/icons-material/Bookmark";
 import ClearIcon from "@mui/icons-material/Clear";
 import LocalMoviesIcon from "@mui/icons-material/LocalMovies";
@@ -12,65 +15,61 @@ const NAV_LINKS = [
   { label: "Trending", path: "/" },
   { label: "Movies", path: "/movies" },
   { label: "TV Series", path: "/series" },
+  { label: "Free Movies", path: "/free" },
+  { label: "Blog", path: "/blog" },
 ];
 
 const Header = () => {
-  const navigate = useNavigate();
-  const location = useLocation();
+  const router = useRouter();
+  const pathname = usePathname();
   const { watchlist } = useWatchlist();
   const [query, setQuery] = useState("");
-
-  const handleLogoClick = () => {
-    navigate("/");
-    window.scrollTo(0, 0);
-  };
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     const trimmed = query.trim();
     if (trimmed) {
-      navigate(`/search?q=${encodeURIComponent(trimmed)}`);
+      router.push(`/search?q=${encodeURIComponent(trimmed)}`);
     } else {
-      navigate("/search");
+      router.push("/search");
     }
   };
 
   return (
     <header className="header">
       <div className="header__inner">
-        <button
-          type="button"
-          className="header__brand"
-          onClick={handleLogoClick}
-        >
+        <Link href="/" className="header__brand">
           <span className="header__logoIcon">
             <LocalMoviesIcon sx={{ fontSize: 20 }} />
           </span>
           <span className="header__brandText">
             TV SHOW <span className="header__brandAccent">ROOM</span>
           </span>
-        </button>
+        </Link>
 
         <nav className="header__nav" aria-label="Primary navigation">
           {NAV_LINKS.map((link) => {
-            const active = location.pathname === link.path;
+            const active =
+              link.path === "/"
+                ? pathname === "/"
+                : pathname.startsWith(link.path);
             return (
-              <button
+              <Link
                 key={link.path}
-                type="button"
+                href={link.path}
                 className={`header__navLink ${
                   active ? "header__navLink--active" : ""
                 }`}
-                onClick={() => navigate(link.path)}
+                aria-current={active ? "page" : undefined}
               >
                 {link.label}
-              </button>
+              </Link>
             );
           })}
         </nav>
 
         <div className="header__actions">
-          {location.pathname !== "/search" && (
+          {pathname !== "/search" && (
             <form className="header__searchForm" onSubmit={handleSearchSubmit}>
               <SearchIcon
                 sx={{
@@ -100,21 +99,18 @@ const Header = () => {
             </form>
           )}
 
-          <button
-            type="button"
+          <Link
+            href="/watchlist"
             className={`header__iconBtn ${
-              location.pathname === "/watchlist"
-                ? "header__iconBtn--active"
-                : ""
+              pathname === "/watchlist" ? "header__iconBtn--active" : ""
             }`}
-            onClick={() => navigate("/watchlist")}
             aria-label="Open Watchlist"
             title="Watchlist"
           >
             <Badge badgeContent={watchlist.length} color="primary" max={99}>
               <BookmarkIcon sx={{ fontSize: 20 }} />
             </Badge>
-          </button>
+          </Link>
         </div>
       </div>
     </header>
