@@ -2,7 +2,7 @@ import { cache } from "react";
 import Breadcrumbs from "@/components/Breadcrumbs/Breadcrumbs";
 import { notFound } from "next/navigation";
 import { img_500 } from "@/config/config";
-import { JsonLd, truncate } from "@/lib/seo";
+import { JsonLd, NOINDEX, truncate } from "@/lib/seo";
 import { parseIdParam, personPath } from "@/lib/slug";
 import { tmdb } from "@/lib/tmdb";
 import Person from "@/views/Person/Person";
@@ -44,8 +44,14 @@ export async function generateMetadata({ params }) {
   const image = person.profile_path
     ? `${img_500}${person.profile_path}`
     : undefined;
+  // No photo, no biography and barely any credits: keep out of the index.
+  const thin =
+    !person.profile_path &&
+    (person.biography || "").trim().length < 40 &&
+    knownFor(person).length < 3;
   return {
     title: `${person.name} – Movies & TV Shows`,
+    robots: thin ? NOINDEX : undefined,
     description,
     alternates: { canonical: personPath(person.id, person.name) },
     openGraph: {

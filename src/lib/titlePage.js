@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { img_500, img_780 } from "@/config/config";
-import { truncate } from "@/lib/seo";
+import { NOINDEX, truncate } from "@/lib/seo";
 import { parseIdParam, titlePath } from "@/lib/slug";
 import { tmdb } from "@/lib/tmdb";
 
@@ -23,6 +23,17 @@ export async function loadTitleOr404(mediaType, id) {
   const content = await getTitle(mediaType, id);
   if (!content) notFound();
   return content;
+}
+
+/**
+ * No synopsis, no poster, or an obscure title nobody has rated with no cast
+ * listed: not worth showing in search results until TMDB fills it in.
+ */
+export function isThinTitle(content) {
+  const overview = (content.overview || "").trim();
+  if (overview.length < 40 || !content.poster_path) return true;
+  const cast = content.credits?.cast?.length || 0;
+  return (content.vote_count || 0) < 5 && cast === 0;
 }
 
 export async function titleMetadata(mediaType, id) {
@@ -50,6 +61,7 @@ export async function titleMetadata(mediaType, id) {
 
   return {
     title: `${fullTitle} – ${kind}`,
+    robots: isThinTitle(content) ? NOINDEX : undefined,
     description,
     alternates: { canonical: path },
     openGraph: {

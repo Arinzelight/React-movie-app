@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { genreById, genrePath } from "@/lib/genres";
 import { idSlug, parseIdParam } from "@/lib/slug";
 import { isArchiveId, isTakenDown } from "@/services/archive";
 
@@ -10,6 +11,7 @@ import { isArchiveId, isTakenDown } from "@/services/archive";
  *   /tv/125988-old-name   -> 301 /tv/125988-silo
  *   /tv/999999999         -> 404                   (unknown title)
  *   /free/no_such_item    -> 404
+ *   /movies?genre=27      -> 301 /movies/genre/horror
  */
 
 const TTL_MS = 24 * 60 * 60 * 1000;
@@ -71,8 +73,26 @@ const settle = async (promise) => {
   }
 };
 
+/** Single-genre filter links -> the genre's landing page. */
+function genreRedirect(request, kind) {
+  const params = request.nextUrl.searchParams;
+  const ids = (params.get("genre") || "").split(",").filter(Boolean);
+  if (ids.length !== 1 || [...params.keys()].some((k) => k !== "genre"))
+    return null;
+  const genre = genreById(kind === "series" ? "tv" : "movie", ids[0]);
+  if (!genre) return null;
+  const url = request.nextUrl.clone();
+  url.pathname = genrePath(kind === "series" ? "tv" : "movie", genre);
+  url.search = "";
+  return NextResponse.redirect(url, 301);
+}
+
 export async function proxy(request) {
   const [, kind, rawParam] = request.nextUrl.pathname.split("/");
+
+  if (kind === "movies" || kind === "series") {
+    return genreRedirect(request, kind) || NextResponse.next();
+  }
 
   if (kind === "free") {
     let identifier = rawParam;
@@ -103,5 +123,12 @@ export async function proxy(request) {
 }
 
 export const config = {
-  matcher: ["/movie/:param", "/tv/:param", "/person/:param", "/free/:param"],
+  matcher: [
+    "/movie/:param",
+    "/tv/:param",
+    "/person/:param",
+    "/free/:param",
+    "/movies",
+    "/series",
+  ],
 };

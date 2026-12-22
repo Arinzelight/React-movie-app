@@ -1,5 +1,6 @@
 import { SITE } from "@/config/config";
 import { getAllPosts } from "@/lib/blog";
+import { GENRES, genrePath } from "@/lib/genres";
 import { titlePath } from "@/lib/slug";
 import { tmdbSafe } from "@/lib/tmdb";
 import { searchFreeFilms } from "@/services/archive";
@@ -82,6 +83,14 @@ export default async function sitemap() {
       changeFrequency: "monthly",
       priority: 0.8,
     })),
+    ...["movie", "tv"].flatMap((type) =>
+      GENRES[type].map((genre) => ({
+        url: `${SITE.url}${genrePath(type, genre)}`,
+        lastModified: now,
+        changeFrequency: "daily",
+        priority: 0.8,
+      })),
+    ),
     ...titles.map((path) => ({
       url: `${SITE.url}${path}`,
       lastModified: now,

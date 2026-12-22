@@ -28,6 +28,7 @@ import Carousel from "../../components/Carousel/Carousel";
 import SingleContent from "../../components/SingleContent/SingleContent";
 import AdSlot from "../../components/AdSlot/AdSlot";
 import Backdrop from "../../components/Backdrop/Backdrop";
+import { genreById, genrePath } from "../../lib/genres";
 import WhereToWatch from "../../components/WhereToWatch/WhereToWatch";
 import {
   img_300,
@@ -274,7 +275,11 @@ const Details = ({
                     clickable
                     variant="outlined"
                     component={Link}
-                    href={`/${mediaType === "tv" ? "series" : "movies"}?genre=${g.id}`}
+                    href={
+                      genreById(mediaType, g.id)
+                        ? genrePath(mediaType, genreById(mediaType, g.id))
+                        : `/${mediaType === "tv" ? "series" : "movies"}?genre=${g.id}`
+                    }
                     sx={{
                       color: "#e2e8f0",
                       borderColor: "rgba(255,255,255,0.25)",

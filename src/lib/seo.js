@@ -17,4 +17,10 @@ export function JsonLd({ data }) {
   );
 }
 
+/**
+ * Pages with almost nothing on them. Google judges a site partly by its
+ * weakest pages, so these stay out of the index (links are still followed).
+ */
+export const NOINDEX = { index: false, follow: true };
+
 export const isNumericId = (id) => /^\d{1,10}$/.test(String(id));

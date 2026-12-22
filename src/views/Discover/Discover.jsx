@@ -31,7 +31,14 @@ const LABELS = {
  * Shared Movies / TV Series browser. The first page (and the genre list) is
  * rendered on the server; changing filters fetches through /api/tmdb.
  */
-const Discover = ({ type, allGenres, initialGenreIds = [], initialData }) => {
+const Discover = ({
+  type,
+  allGenres,
+  initialGenreIds = [],
+  initialData,
+  heading,
+  intro,
+}) => {
   const router = useRouter();
   const labels = LABELS[type];
 
@@ -109,7 +116,7 @@ const Discover = ({ type, allGenres, initialGenreIds = [], initialData }) => {
         }}
       >
         <h1 className="pageTitle" style={{ margin: 0, fontWeight: "inherit" }}>
-          {labels.title}
+          {heading || labels.title}
         </h1>
         <Button
           size="small"
@@ -122,6 +129,8 @@ const Discover = ({ type, allGenres, initialGenreIds = [], initialData }) => {
           Surprise Me
         </Button>
       </div>
+
+      {intro && <p className="discoverIntro">{intro}</p>}
 
       <Genres
         selectedGenres={selectedGenres}
