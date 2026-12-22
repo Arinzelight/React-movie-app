@@ -38,7 +38,7 @@ const Header = () => {
   return (
     <header className="header">
       <div className="header__inner">
-        <Link href="/" className="header__brand" aria-label="Home">
+        <Link href="/" className="header__brand">
           <span className="header__logoIcon">
             <LocalMoviesIcon sx={{ fontSize: 20 }} />
           </span>

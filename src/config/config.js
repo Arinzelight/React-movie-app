@@ -3,6 +3,9 @@ export const img_92 = "https://image.tmdb.org/t/p/w92";
 export const img_300 = "https://image.tmdb.org/t/p/w300";
 export const img_500 = "https://image.tmdb.org/t/p/w500";
 export const img_780 = "https://image.tmdb.org/t/p/w780";
+export const img_1280 = "https://image.tmdb.org/t/p/w1280";
+export const img_342 = "https://image.tmdb.org/t/p/w342";
+export const img_185 = "https://image.tmdb.org/t/p/w185";
 export const img_original = "https://image.tmdb.org/t/p/original";
 
 // contentModal and singleContent

@@ -70,3 +70,14 @@
   display: inline-flex;
   color: #6ee7b7;
 }
+
+.whereToWatch__attribution a {
+  text-decoration: underline;
+}
+
+.whereToWatch__summary {
+  margin: 12px 0 16px;
+  color: #cbd5e1;
+  line-height: 1.65;
+  font-size: 0.95rem;
+}

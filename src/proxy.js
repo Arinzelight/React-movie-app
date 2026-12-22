@@ -1,57 +1,101 @@
 import { NextResponse } from "next/server";
 import { idSlug, parseIdParam } from "@/lib/slug";
+import { isArchiveId, isTakenDown } from "@/services/archive";
 
 /**
- * Canonical URLs for titles and people. Runs before the page renders, so
- * search engines get a real 301 (a redirect from inside a streamed page would
- * only be a client-side redirect).
+ * Runs before detail pages render, so search engines get real status codes
+ * (a redirect or 404 from inside a streamed page can't change the status).
  *
- *   /tv/125988            -> 301 /tv/125988-silo
+ *   /tv/125988            -> 301 /tv/125988-silo   (canonical readable URL)
  *   /tv/125988-old-name   -> 301 /tv/125988-silo
- *   /tv/125988-silo       -> served as is
+ *   /tv/999999999         -> 404                   (unknown title)
+ *   /free/no_such_item    -> 404
  */
 
 const TTL_MS = 24 * 60 * 60 * 1000;
 const MAX_ENTRIES = 5000;
-// id -> { name, expires }. Per server instance; the TMDB lookup only happens
-// on a cache miss.
-const names = new Map();
+// Per server instance; external lookups only happen on a cache miss.
+const cache = new Map();
 
-async function lookupName(kind, id) {
-  const key = `${kind}/${id}`;
-  const hit = names.get(key);
-  if (hit && hit.expires > Date.now()) return hit.name;
-
-  const apiKey = process.env.TMDB_API_KEY;
-  if (!apiKey) return undefined;
-  const url = `https://api.themoviedb.org/3/${kind}/${id}?api_key=${apiKey}&language=en-US`;
-  const res = await fetch(url, { signal: AbortSignal.timeout(3000) });
-  if (res.status === 404) return null;
-  if (!res.ok) return undefined;
-  const data = await res.json();
-  const name = data.title || data.name || "";
-
-  if (names.size >= MAX_ENTRIES) names.delete(names.keys().next().value);
-  names.set(key, { name, expires: Date.now() + TTL_MS });
-  return name;
+async function cached(key, load) {
+  const hit = cache.get(key);
+  if (hit && hit.expires > Date.now()) return hit.value;
+  const value = await load();
+  if (value !== undefined) {
+    if (cache.size >= MAX_ENTRIES) cache.delete(cache.keys().next().value);
+    cache.set(key, { value, expires: Date.now() + TTL_MS });
+  }
+  return value;
 }
 
-export async function proxy(request) {
-  const [, kind, param] = request.nextUrl.pathname.split("/");
-  const id = parseIdParam(param);
-  if (!id) return NextResponse.next(); // the page renders its 404
+/** Title/name for a TMDB id; null = doesn't exist; undefined = lookup failed. */
+function tmdbName(kind, id) {
+  return cached(`${kind}/${id}`, async () => {
+    const apiKey = process.env.TMDB_API_KEY;
+    if (!apiKey) return undefined;
+    const res = await fetch(
+      `https://api.themoviedb.org/3/${kind}/${id}?api_key=${apiKey}&language=en-US`,
+      { signal: AbortSignal.timeout(3000) },
+    );
+    if (res.status === 404) return null;
+    if (!res.ok) return undefined;
+    const data = await res.json();
+    return data.title || data.name || "";
+  });
+}
 
-  let name;
+/** true/false = Archive video exists or not; undefined = lookup failed. */
+function archiveVideoExists(identifier) {
+  return cached(`free/${identifier}`, async () => {
+    const res = await fetch(
+      `https://archive.org/metadata/${encodeURIComponent(identifier)}/metadata`,
+      { signal: AbortSignal.timeout(4000) },
+    );
+    if (!res.ok) return undefined;
+    const data = await res.json();
+    if (data.error || !data.result) return false;
+    return [].concat(data.result.mediatype)[0] === "movies";
+  });
+}
+
+// Rewriting to a route that doesn't exist renders app/not-found.js with a
+// real 404 status, while the browser keeps the requested URL.
+const notFound = (request) =>
+  NextResponse.rewrite(new URL("/_not-found-page", request.url));
+
+const settle = async (promise) => {
   try {
-    name = await lookupName(kind, id);
+    return await promise;
   } catch {
-    name = undefined; // TMDB slow/unreachable: serve the page, don't block it
+    return undefined; // slow/unreachable upstream: serve the page normally
   }
-  // null = unknown id (page 404s); undefined = lookup failed.
-  if (name === null || name === undefined) return NextResponse.next();
+};
+
+export async function proxy(request) {
+  const [, kind, rawParam] = request.nextUrl.pathname.split("/");
+
+  if (kind === "free") {
+    let identifier = rawParam;
+    try {
+      identifier = decodeURIComponent(rawParam);
+    } catch {
+      return notFound(request);
+    }
+    if (!isArchiveId(identifier) || isTakenDown(identifier))
+      return notFound(request);
+    const exists = await settle(archiveVideoExists(identifier));
+    return exists === false ? notFound(request) : NextResponse.next();
+  }
+
+  const id = parseIdParam(rawParam);
+  if (!id) return notFound(request);
+
+  const name = await settle(tmdbName(kind, id));
+  if (name === null) return notFound(request);
+  if (name === undefined) return NextResponse.next();
 
   const canonical = idSlug(id, name);
-  if (param === canonical) return NextResponse.next();
+  if (rawParam === canonical) return NextResponse.next();
 
   const url = request.nextUrl.clone();
   url.pathname = `/${kind}/${canonical}`;
@@ -59,5 +103,5 @@ export async function proxy(request) {
 }
 
 export const config = {
-  matcher: ["/movie/:param", "/tv/:param", "/person/:param"],
+  matcher: ["/movie/:param", "/tv/:param", "/person/:param", "/free/:param"],
 };

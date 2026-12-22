@@ -133,7 +133,7 @@ const Search = () => {
       const filtered =
         endpoint === "multi"
           ? rawResults.filter(
-              (item) => item.media_type === "movie" || item.media_type === "tv"
+              (item) => item.media_type === "movie" || item.media_type === "tv",
             )
           : rawResults;
 
@@ -174,8 +174,12 @@ const Search = () => {
       list.sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0));
     } else if (sortBy === "newest") {
       list.sort((a, b) => {
-        const dateA = new Date(a.release_date || a.first_air_date || 0).getTime();
-        const dateB = new Date(b.release_date || b.first_air_date || 0).getTime();
+        const dateA = new Date(
+          a.release_date || a.first_air_date || 0,
+        ).getTime();
+        const dateB = new Date(
+          b.release_date || b.first_air_date || 0,
+        ).getTime();
         return dateB - dateA;
       });
     }
@@ -187,7 +191,9 @@ const Search = () => {
       <ThemeProvider theme={darkTheme}>
         <form className="searchBarForm" onSubmit={handleSubmit}>
           <div className="searchBarInputWrap">
-            <SearchIcon sx={{ fontSize: 22, color: "#60a5fa", flexShrink: 0 }} />
+            <SearchIcon
+              sx={{ fontSize: 22, color: "#60a5fa", flexShrink: 0 }}
+            />
             <input
               type="text"
               className="searchBarInput"
@@ -217,7 +223,11 @@ const Search = () => {
         </form>
 
         <div className="searchTabsRow">
-          <div className="searchSegmented" role="tablist" aria-label="Search type">
+          <div
+            className="searchSegmented"
+            role="tablist"
+            aria-label="Search type"
+          >
             {[
               { label: "All", value: 0 },
               { label: "Movies", value: 1 },
@@ -259,8 +269,9 @@ const Search = () => {
             </div>
 
             <FormControl size="small" sx={{ minWidth: 160 }}>
-              <InputLabel>Sort Results</InputLabel>
+              <InputLabel id="search-sort-label">Sort Results</InputLabel>
               <Select
+                labelId="search-sort-label"
                 value={sortBy}
                 label="Sort Results"
                 onChange={(e) => setSortBy(e.target.value)}
@@ -278,7 +289,9 @@ const Search = () => {
         <div className="recentSearches">
           <div className="recentSearches__header">
             <span>
-              <HistoryIcon sx={{ fontSize: 16, verticalAlign: "middle", mr: 0.5 }} />
+              <HistoryIcon
+                sx={{ fontSize: 16, verticalAlign: "middle", mr: 0.5 }}
+              />
               Recent Searches
             </span>
             <Button
@@ -355,7 +368,11 @@ const Search = () => {
       )}
 
       {numOfPages > 1 && debouncedQuery && !loading && (
-        <BasicPagination page={page} setPage={setPage} numOfPages={numOfPages} />
+        <BasicPagination
+          page={page}
+          setPage={setPage}
+          numOfPages={numOfPages}
+        />
       )}
     </div>
   );

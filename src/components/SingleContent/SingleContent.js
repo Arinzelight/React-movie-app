@@ -5,8 +5,6 @@ import Link from "next/link";
 import BookmarkIcon from "@mui/icons-material/Bookmark";
 import BookmarkBorderIcon from "@mui/icons-material/BookmarkBorder";
 import StarIcon from "@mui/icons-material/Star";
-import IconButton from "@mui/material/IconButton";
-import Tooltip from "@mui/material/Tooltip";
 import { img_300, unavailable } from "../../config/config";
 import useWatchlist from "../../hooks/useWatchlist";
 import { titlePath } from "../../lib/slug";
@@ -50,20 +48,24 @@ const SingleContent = ({
 
   return (
     <div className="media">
-      <Tooltip title={saved ? "Remove from Watchlist" : "Add to Watchlist"}>
-        <IconButton
-          size="small"
-          className={`watchlistBtn ${saved ? "watchlistBtn--saved" : ""}`}
-          onClick={handleWatchlistClick}
-          aria-label={saved ? "Remove from Watchlist" : "Add to Watchlist"}
-        >
-          {saved ? (
-            <BookmarkIcon sx={{ fontSize: 18 }} />
-          ) : (
-            <BookmarkBorderIcon sx={{ fontSize: 18 }} />
-          )}
-        </IconButton>
-      </Tooltip>
+      {/* Plain button + native tooltip: these cards render 20+ times per page,
+          so they stay light (no MUI Tooltip/IconButton). */}
+      <button
+        type="button"
+        className={`watchlistBtn ${saved ? "watchlistBtn--saved" : ""}`}
+        onClick={handleWatchlistClick}
+        aria-label={
+          saved ? `Remove ${title} from Watchlist` : `Add ${title} to Watchlist`
+        }
+        aria-pressed={saved}
+        title={saved ? "Remove from Watchlist" : "Add to Watchlist"}
+      >
+        {saved ? (
+          <BookmarkIcon sx={{ fontSize: 18 }} />
+        ) : (
+          <BookmarkBorderIcon sx={{ fontSize: 18 }} />
+        )}
+      </button>
 
       <Link href={titlePath(media_type, id, title)} className="media__link">
         <div className="posterWrapper">
@@ -76,6 +78,8 @@ const SingleContent = ({
           <img
             className="poster"
             src={poster ? `${img_300}${poster}` : unavailable}
+            width={300}
+            height={450}
             alt={title}
             loading="lazy"
           />

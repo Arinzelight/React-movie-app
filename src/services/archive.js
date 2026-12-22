@@ -77,6 +77,7 @@ const CONTENT_FILTER = [
 // Archive identifiers removed after a copyright / DMCA report. Add the id
 // (the part after /free/ in the URL) and redeploy.
 const TAKEDOWN_IDS = new Set([]);
+export const isTakenDown = (identifier) => TAKEDOWN_IDS.has(identifier);
 
 export const isOpenLicense = (url = "") =>
   /creativecommons\.org|publicdomain/i.test(url);

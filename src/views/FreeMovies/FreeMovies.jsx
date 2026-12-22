@@ -109,7 +109,7 @@ const FreeMovies = ({ result, error }) => {
             <Select
               value={sort}
               onChange={(e) => updateParams({ sort: e.target.value })}
-              aria-label="Sort by"
+              SelectDisplayProps={{ "aria-label": "Sort by" }}
             >
               {FREE_SORTS.map((s) => (
                 <MenuItem key={s.key} value={s.key}>

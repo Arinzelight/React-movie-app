@@ -27,11 +27,12 @@ import {
 import Carousel from "../../components/Carousel/Carousel";
 import SingleContent from "../../components/SingleContent/SingleContent";
 import AdSlot from "../../components/AdSlot/AdSlot";
+import Backdrop from "../../components/Backdrop/Backdrop";
 import WhereToWatch from "../../components/WhereToWatch/WhereToWatch";
 import {
   img_300,
+  img_342,
   img_500,
-  img_original,
   unavailable,
   unavailableLandscape,
 } from "../../config/config";
@@ -73,7 +74,12 @@ const firstSeasonNumber = (seasons = []) =>
  * server with videos, credits, recommendations, watch/providers and reviews
  * appended, so the whole page is in the initial HTML.
  */
-const Details = ({ mediaType, content, freeDownload = null }) => {
+const Details = ({
+  mediaType,
+  content,
+  freeDownload = null,
+  watchText = [],
+}) => {
   const id = content.id;
   const { isInWatchlist, toggleWatchlist } = useWatchlist();
   const { addRecentlyViewed } = useRecentlyViewed();
@@ -183,24 +189,28 @@ const Details = ({ mediaType, content, freeDownload = null }) => {
 
   return (
     <div className="detailsPage">
-      <div
-        className="detailsHero"
-        style={{
-          backgroundImage: content.backdrop_path
-            ? `url(${img_original}${content.backdrop_path})`
-            : "none",
-        }}
-      >
+      <div className="detailsHero">
+        <Backdrop path={content.backdrop_path} priority />
         <div className="detailsHero__overlay" />
         <div className="detailsHero__content">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={
               content.poster_path
-                ? `${img_500}${content.poster_path}`
+                ? `${img_342}${content.poster_path}`
                 : unavailable
             }
-            alt={title}
+            srcSet={
+              content.poster_path
+                ? `${img_342}${content.poster_path} 342w, ${img_500}${content.poster_path} 500w`
+                : undefined
+            }
+            sizes="(max-width: 700px) 200px, 280px"
+            width={500}
+            height={750}
+            alt={`${title} poster`}
             className="detailsHero__poster"
+            fetchPriority="high"
           />
 
           <div className="detailsHero__info">
@@ -366,7 +376,7 @@ const Details = ({ mediaType, content, freeDownload = null }) => {
             </div>
 
             <div className="detailsHero__overview">
-              <h3>Overview</h3>
+              <h2>Overview</h2>
               <p>{content.overview || "No overview available."}</p>
             </div>
 
@@ -426,8 +436,20 @@ const Details = ({ mediaType, content, freeDownload = null }) => {
         </section>
       )}
 
-      {hasProviders && (
-        <WhereToWatch ref={whereToWatchRef} results={providers} title={title} />
+      {hasProviders ? (
+        <WhereToWatch
+          ref={whereToWatchRef}
+          results={providers}
+          title={title}
+          summary={watchText}
+        />
+      ) : (
+        watchText.length > 0 && (
+          <section className="detailsSection" ref={whereToWatchRef}>
+            <h2 className="detailsSection__title">Where to Watch {title}</h2>
+            <p className="whereToWatch__summary">{watchText.join(" ")}</p>
+          </section>
+        )
       )}
 
       <AdSlot position="inContent" />
@@ -447,8 +469,9 @@ const Details = ({ mediaType, content, freeDownload = null }) => {
             </h2>
             <ThemeProvider theme={darkTheme}>
               <FormControl size="small" sx={{ minWidth: 180 }}>
-                <InputLabel>Season</InputLabel>
+                <InputLabel id="season-select-label">Season</InputLabel>
                 <Select
+                  labelId="season-select-label"
                   value={selectedSeason}
                   label="Season"
                   onChange={(e) => setSelectedSeason(e.target.value)}

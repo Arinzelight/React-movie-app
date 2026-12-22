@@ -2,6 +2,7 @@ import Breadcrumbs from "@/components/Breadcrumbs/Breadcrumbs";
 import RelatedPosts from "@/components/RelatedPosts/RelatedPosts";
 import Details from "@/views/Details/Details";
 import { JsonLd } from "@/lib/seo";
+import { watchSummary } from "@/lib/watchProviders";
 import { loadTitleOr404, titleJsonLd, titleMetadata } from "@/lib/titlePage";
 
 export const revalidate = 3600;
@@ -23,7 +24,15 @@ export default async function Page({ params }) {
           { name: content.title || content.name },
         ]}
       />
-      <Details key={content.id} mediaType="tv" content={content} />
+      <Details
+        key={content.id}
+        mediaType="tv"
+        content={content}
+        watchText={watchSummary(
+          content.title || content.name,
+          content["watch/providers"]?.results,
+        )}
+      />
       <RelatedPosts mediaType="tv" id={content.id} />
     </>
   );

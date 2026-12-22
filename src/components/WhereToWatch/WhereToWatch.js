@@ -12,11 +12,16 @@ import {
   ThemeProvider,
 } from "@mui/material";
 import { img_300 } from "../../config/config";
+import {
+  regionLabel,
+  SUMMARY_REGIONS,
+  supportsDownload,
+} from "../../lib/watchProviders";
 import "../../views/Details/Details.css";
 import "./WhereToWatch.css";
 
 const REGION_STORAGE_KEY = "preferredWatchRegion";
-const FALLBACK_REGIONS = ["NG", "US", "GB"];
+const FALLBACK_REGIONS = SUMMARY_REGIONS;
 
 // TMDB / JustWatch offer types, in the order users care about most.
 const OFFER_GROUPS = [
@@ -31,35 +36,9 @@ const OFFER_GROUPS = [
   },
 ];
 
-// Subscription services whose apps support offline downloads (on most plans).
-// Rentals and purchases from the big stores are downloadable too.
-const OFFLINE_SUBSCRIPTIONS =
-  /netflix|prime video|disney|apple tv\+|^max$|hbo max|paramount|showmax|hulu|peacock|youtube premium|crunchyroll|starz|mubi|britbox|bet\+|curiosity/i;
-const OFFLINE_STORES =
-  /apple tv|amazon video|google play|youtube|microsoft|vudu|fandango/i;
-
-const supportsDownload = (groupKey, providerName) =>
-  groupKey === "flatrate"
-    ? OFFLINE_SUBSCRIPTIONS.test(providerName)
-    : (groupKey === "rent" || groupKey === "buy") &&
-      OFFLINE_STORES.test(providerName);
-
 const darkTheme = createTheme({
   palette: { mode: "dark", primary: { main: "#60a5fa" } },
 });
-
-const regionNames =
-  typeof Intl !== "undefined" && Intl.DisplayNames
-    ? new Intl.DisplayNames(["en"], { type: "region" })
-    : null;
-
-const regionLabel = (code) => {
-  try {
-    return regionNames?.of(code) || code;
-  } catch {
-    return code;
-  }
-};
 
 const browserRegion = () => {
   const langs = navigator.languages?.length
@@ -83,7 +62,7 @@ const pickRegion = (available, { useBrowser = true } = {}) => {
   return candidates.find((c) => c && available.includes(c)) || available[0];
 };
 
-const WhereToWatch = forwardRef(({ results, title }, ref) => {
+const WhereToWatch = forwardRef(({ results, title, summary = [] }, ref) => {
   const regions = useMemo(
     () =>
       Object.keys(results || {}).sort((a, b) =>
@@ -119,7 +98,7 @@ const WhereToWatch = forwardRef(({ results, title }, ref) => {
     <section className="detailsSection whereToWatch" ref={ref}>
       <div className="whereToWatch__header">
         <h2 className="detailsSection__title" style={{ margin: 0 }}>
-          Where to Watch
+          Where to Watch {title}
         </h2>
         <ThemeProvider theme={darkTheme}>
           <FormControl size="small" sx={{ minWidth: 200 }}>
@@ -129,7 +108,7 @@ const WhereToWatch = forwardRef(({ results, title }, ref) => {
               startAdornment={
                 <PublicIcon sx={{ fontSize: 18, mr: 1, color: "#93c5fd" }} />
               }
-              aria-label="Choose your country"
+              SelectDisplayProps={{ "aria-label": "Choose your country" }}
               MenuProps={{ PaperProps: { sx: { maxHeight: 360 } } }}
             >
               {regions.map((code) => (
@@ -141,6 +120,9 @@ const WhereToWatch = forwardRef(({ results, title }, ref) => {
           </FormControl>
         </ThemeProvider>
       </div>
+      {summary.length > 0 && (
+        <p className="whereToWatch__summary">{summary.join(" ")}</p>
+      )}
 
       {groups.length === 0 ? (
         <p className="whereToWatch__empty">

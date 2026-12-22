@@ -8,7 +8,7 @@ import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import StarIcon from "@mui/icons-material/Star";
 import { Button, Chip, Dialog, DialogContent, IconButton } from "@mui/material";
-import { img_original } from "../../config/config";
+import Backdrop from "../Backdrop/Backdrop";
 import { tmdbGet } from "../../lib/tmdbClient";
 import { titlePath } from "../../lib/slug";
 import "../../views/Details/Details.css";
@@ -71,12 +71,12 @@ const HeroSpotlight = ({ items = [] }) => {
       className="heroSpotlight"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      style={{
-        backgroundImage: active.backdrop_path
-          ? `url(${img_original}${active.backdrop_path})`
-          : "none",
-      }}
     >
+      <Backdrop
+        key={active.id}
+        path={active.backdrop_path}
+        priority={index === 0}
+      />
       <div className="heroSpotlight__overlay" />
 
       <div className="heroSpotlight__content">

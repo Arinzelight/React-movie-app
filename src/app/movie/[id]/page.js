@@ -2,6 +2,7 @@ import Breadcrumbs from "@/components/Breadcrumbs/Breadcrumbs";
 import RelatedPosts from "@/components/RelatedPosts/RelatedPosts";
 import Details from "@/views/Details/Details";
 import { JsonLd } from "@/lib/seo";
+import { watchSummary } from "@/lib/watchProviders";
 import { loadTitleOr404, titleJsonLd, titleMetadata } from "@/lib/titlePage";
 import { findFreeMatch } from "@/services/archive";
 
@@ -34,6 +35,10 @@ export default async function Page({ params }) {
         mediaType="movie"
         content={content}
         freeDownload={freeDownload}
+        watchText={watchSummary(
+          content.title,
+          content["watch/providers"]?.results,
+        )}
       />
       <RelatedPosts mediaType="movie" id={content.id} />
     </>
